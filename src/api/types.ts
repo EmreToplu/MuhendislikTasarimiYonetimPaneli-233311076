@@ -1,0 +1,73 @@
+// Ana sistemin /api/sysadmin uçlarının döndürdüğü veri şekilleri (backend: Dtos/YonetimDtos.cs).
+
+export type UserRole = "Dean" | "Instructor" | "DepartmentHead" | "Assistant";
+export type ResetStatus = "Pending" | "Approved" | "Rejected";
+export type SecurityEventType = "LoginFailed" | "AccountLocked" | "AccountUnlocked" | "Forbidden" | "AdminLoginFailed" | "AdminLogin";
+
+export interface AdminInfo { id: number; username: string; fullName: string; mustChangePassword: boolean; isActive: boolean; createdAt: string; lastLoginAt: string | null }
+export interface LoginResponse { token: string; admin: AdminInfo }
+export interface TempPassword { password: string; expiresAt: string | null }
+
+export interface Health {
+  databaseOk: boolean; databaseError: string | null; databaseSizeBytes: number | null; diskFreeBytes: number | null; diskTotalBytes: number | null;
+  backupAvailable: boolean; backupProblem: string | null; lastBackupAt: string | null; lastBackupHours: number | null; backupStale: boolean;
+  version: string; startedAt: string; maintenance: boolean;
+}
+export interface Counts { users: number; activeUsers: number; faculties: number; departments: number; courses: number; exams: number }
+export interface Pending { passwordRequests: number; lockedAccounts: number; failedJobs: number; errors24h: number; securityEvents24h: number; aiErrors24h: number }
+export interface Overview { health: Health; counts: Counts; pending: Pending }
+
+export interface SysUser {
+  id: number; fullName: string; title: string; email: string; staffNo: string; role: UserRole; facultyId: number | null; facultyName: string | null;
+  departmentId: number | null; departmentName: string | null; isActive: boolean; locked: boolean; lockedAt: string | null; failedLoginCount: number;
+  mustChangePassword: boolean; hasTempPassword: boolean; tempPasswordExpiresAt: string | null; createdAt: string; isDepartmentHead: boolean;
+}
+export interface SaveUser { fullName: string; title: string; email: string; staffNo: string; role: UserRole; facultyId: number | null; departmentId: number | null }
+export interface CreateUserResult { user: SysUser; tempPassword: string; expiresAt: string | null }
+export interface PasswordRequest {
+  id: number; userId: number; userName: string; email: string; role: UserRole; facultyName: string | null; departmentName: string | null;
+  status: ResetStatus; createdAt: string; resolvedAt: string | null;
+}
+export interface Page<T> { items: T[]; total: number; page: number; pageSize: number }
+
+export interface Faculty { id: number; name: string; code: string; isActive: boolean; aiEnabled: boolean; departmentCount: number; userCount: number; courseCount: number; deanNames: string | null }
+export interface Department { id: number; facultyId: number; facultyName: string; name: string; code: string; headName: string | null; isActive: boolean; aiEnabled: boolean; userCount: number; courseCount: number }
+
+export interface PasswordPolicy { minLength: number; tempPasswordHours: number; lockoutThreshold: number; extraCommonPasswords: string; builtInCommonCount: number }
+export interface Maintenance { maintenanceMode: boolean; maintenanceMessage: string; announcement: string }
+
+export interface OpticalLayout {
+  id: number; name: string; isActive: boolean; facultyId?: number | null;
+  studentNoStart: number; studentNoEnd: number; examTypePos: number; nameStart: number; nameEnd: number; bookletPos: number; answersStart: number;
+  answerKeyMarker: string; midtermCode: string; finalCode: string; makeupCode: string; sampleLine?: string | null;
+}
+
+export interface AiGlobal { aiEnabled: boolean; keyConfigured: boolean }
+export interface AiKey { id: number; label: string; hint: string; createdAt: string; active: boolean }
+export interface AiModelInfo { id: string; name: string; note: string }
+export interface AiModelRow { model: string; name: string; enabled: boolean }
+export interface AiModels { catalog: AiModelInfo[]; order: AiModelRow[]; retryDelaySeconds: number; isDefault: boolean }
+export interface AiUnit { id: number; kind: "faculty" | "department"; name: string; facultyId: number | null; enabled: boolean; requests30d: number; errors30d: number }
+export interface AiUsageRow { unit: string; requests: number; errors: number; promptChars: number; responseChars: number }
+export interface AiLog { id: number; at: string; userName: string | null; unit: string | null; feature: string; model: string; promptChars: number; responseChars: number; success: boolean; errorCode: string | null }
+export interface AiUsage { byUnit: AiUsageRow[]; byModel: AiUsageRow[]; recent: AiLog[]; total30d: number; errors30d: number }
+
+export type BackupKind = "Otomatik" | "Elle" | "GeriYuklemeOncesi" | "Yuklenen";
+export interface BackupFile { name: string; sizeBytes: number; createdAt: string; kind: BackupKind }
+export interface BackupSchedule { intervalHours: number; time: string; retentionDays: number }
+export interface BackupStatus {
+  available: boolean; files: BackupFile[]; lastBackupAt: string | null; hoursSinceLast: number | null; stale: boolean;
+  warning: string | null; restoreHelp: string; schedule: BackupSchedule; nextBackupAt: string | null;
+}
+
+export interface ErrorRow { id: number; errorNo: string; at: string; status: number; code: string; method: string; path: string; userId: number | null; userName: string | null; message: string; detail: string }
+export interface SecurityEvent { id: number; at: string; type: SecurityEventType; account: string; ip: string; path: string; detail: string }
+export interface Job { kind: "bologna" | "backup"; name: string; state: string; startedAt: string | null; finishedAt: string | null; error: string | null; done: number; total: number; departmentId: number | null; canRestart: boolean }
+
+export interface AuditDetail { label: string; old: string | null; new: string | null }
+export interface AuditRow {
+  id: number; at: string; userId: number | null; userName: string; action: string; entity: string; entityId: string | null;
+  oldValue: string | null; newValue: string | null; reason: string | null; ip: string | null; departmentId: number | null;
+  entityName?: string | null; details?: AuditDetail[] | null; courseId?: number | null; courseName?: string | null;
+}
+export interface AuditOption { value: string; label: string }

@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-[#fafaf9] text-stone-800 antialiased;
+  }
+  h1 { @apply text-2xl font-semibold tracking-tight text-stone-900; }
+  h2 { @apply text-base font-semibold text-stone-900; }
+}
+
+@layer components {
+  .card { @apply rounded-2xl border border-stone-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]; }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition
+           focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-500/20 disabled:cursor-not-allowed;
+  }
+  /* Ana eylem: turuncu; pasifken gri */
+  .btn-primary { @apply btn bg-orange-500 text-white shadow-sm hover:bg-orange-600 disabled:bg-stone-200 disabled:text-stone-400 disabled:shadow-none; }
+  /* İkincil vurgulu eylem: açık turuncu */
+  .btn-gold { @apply btn border border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100 disabled:opacity-50; }
+  .btn-outline { @apply btn border border-stone-200 bg-white text-stone-700 shadow-sm hover:bg-stone-50 disabled:opacity-50; }
+  .btn-danger { @apply btn border border-red-200 bg-white text-red-600 hover:bg-red-50 disabled:opacity-50; }
+  .btn-sm { @apply px-3 py-1.5 text-xs; }
+
+  .input {
+    @apply w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm shadow-sm
+           focus:border-orange-400 focus:outline-none focus:ring-4 focus:ring-orange-500/10 disabled:bg-stone-50 disabled:text-stone-400;
+  }
+  .label { @apply mb-1 block text-sm font-medium text-stone-700; }
+
+  /* Tablolar: yuvarlak kap içinde, sade başlık */
+  .table-wrap { @apply overflow-auto rounded-xl border border-stone-200 bg-white; }
+  .table { @apply w-full border-separate border-spacing-0 text-left text-sm; }
+  .table th { @apply sticky top-0 z-10 border-b border-stone-200 bg-stone-50/95 px-3 py-2.5 text-xs font-medium text-stone-500 backdrop-blur; }
+  .table td { @apply border-b border-stone-100 px-3 py-2.5; }
+  .table tbody tr:last-child td { @apply border-b-0; }
+  .table tbody tr:hover td { @apply bg-orange-50/40; }
+
+  .badge { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium; }
+}
+
+/* Yazdırma: sadece rapor içeriği */
+@media print {
+  .no-print { display: none !important; }
+  /* Grafik çubukları ve renkli kutular kağıtta da görünsün (tarayıcı arka plan rengini varsayılan olarak basmaz) */
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { background: white; }
+  .card { box-shadow: none; border-color: #ddd; break-inside: avoid; }
+  /* Tablolar kağıtta: sıkı satırlar, kırılmayan hücreler, her sayfada tekrar eden başlık */
+  .table-wrap { overflow: visible; }
+  .table { font-size: 10px; }
+  .table thead { display: table-header-group; }
+  .table th { position: static; backdrop-filter: none; background: #f5f5f4; padding: 4px 6px; font-size: 9px; }
+  .table td { padding: 3px 6px; white-space: nowrap; }
+  .table tr { break-inside: avoid; }
+}

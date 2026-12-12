@@ -1,0 +1,21 @@
+# Sistem yönetim paneli. Ana sistem (MuhendislikTasarimi) çalışırken başlatılır:
+#   docker compose up -d --build
+# Tarayıcıda: http://localhost:8081
+#
+# Panel kendi veritabanı ya da API'si olmayan bir arayüzdür. Ana sistemin ağına (sinav-degerlendirme-ag) katılır ve
+# yalnızca /api/sysadmin isteklerini ana sistemin API konteynerine iletir.
+services:
+  yonetim:
+    build: .
+    restart: unless-stopped
+    ports:
+      # Yalnızca bu bilgisayardan erişilir. Ağdaki başka bir bilgisayardan açılacaksa "8081:80" yapın
+      # ve erişimi güvenlik duvarıyla sınırlayın.
+      - "127.0.0.1:8081:80"
+    networks:
+      - ana
+
+networks:
+  ana:
+    external: true
+    name: sinav-degerlendirme-ag
