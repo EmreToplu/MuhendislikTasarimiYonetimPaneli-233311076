@@ -64,3 +64,6 @@ Kullanıcının kararları:
 - Güvenlik olayları: satır açılınca hesap sahibi, rolü, birimi, işlemi yapan, tarayıcı, istek, geldiği sayfa, izleme numarası, son 24 saatte başarısız giriş sayıları.
 - Açılan satırlar turuncu (`row-open`, `row-detail`): işlem kayıtları, YZ kullanımı, güvenlik olayları.
 
+
+## 13.12.2026 (öğle): program çıktıları (PÇ) da aktarılıyor
+Panelin kodu değişmedi. Ana sistemin `BolognaImportJobs` 1. aşaması artık her programın "Program Çıktıları" sayfasını (`/tr/ProgramCikti/{slug}`) da okur ve onayla birlikte bölüme yazar (`DepartmentProgramOutcomes`); ders ayrıntısındaki DÖÇ-PÇ ilişki tablosu da 2. aşamada katalog çıktılarına (`ProgramOutcomes`) yazılır. Sayfa okunamazsa bölümün eldeki PÇ listesi korunur. Bu veriler ana sistemdeki bölüm başkanı "MÜDEK kanıt dosyası" ve dekanlık "PÇ özeti" sekmelerinde kullanılır (ana sistem DEVAM 73. madde). Yönetim testi 45/45 (sahte Bologna'da PÇ sayfası olmadığında aktarım sorunsuz sürüyor).
