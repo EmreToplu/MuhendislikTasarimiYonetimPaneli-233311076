@@ -50,3 +50,10 @@ Kullanıcının kararları:
 ## Sıradakiler
 
 - Yok (kullanıcıdan yeni istek bekleniyor).
+
+## 13.12.2026 (gece): Bologna aktarımı iki aşamalı
+
+- Gerçek Birimler sayfası listeyi sonradan `/tr/partialBirimListele/?id=` adresinden yüklüyor; tarama artık oradan okuyor (ana depo).
+- Bologna ders ayrıntısı sunucusu saniyede 1-2 ders veriyor; aktarım iki aşamaya ayrıldı. 1. aşama yalnızca bölümlerin ders listeleri (birkaç saniye), inceleme hemen açılır. 2. aşama öğrenim çıktıları arkada çekilir; banner ve inceleme panelinde ilerleme ("Öğrenim çıktıları arkada çekiliyor: 230 / 665 ders"), ders tablosunda gelmemiş ÖÇ "…". Beklemeden onaylanabilir; sonradan gelen çıktılar işlenmiş bölümlere yazılır, bitince "Öğrenim çıktıları da işlendi" bildirimi ve tablo tazelenir.
+- Arka uç ayrıntısı ana deponun DEVAM.md'sinde (71. madde).
+

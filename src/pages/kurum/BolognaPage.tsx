@@ -22,7 +22,8 @@ export default function BolognaPage() {
   const status = useQuery({
     queryKey: ["bi-status"],
     queryFn: () => api.get<BiStatus>("/bologna/status"),
-    refetchInterval: (q) => (q.state.data?.state === "Running" || q.state.data?.state === "Applying" ? 1500 : 15_000),
+    refetchInterval: (q) => (q.state.data?.state === "Running" || q.state.data?.state === "Applying" ? 1500
+      : q.state.data?.outcomesState === "Running" ? 3000 : 15_000),
   });
   const [url, setUrl] = useState("");
   const [scanOpen, setScanOpen] = useState(false);
@@ -31,6 +32,16 @@ export default function BolognaPage() {
 
   // Çekim bitince inceleme paneli kendiliğinden açılır; uygulanınca tablo tazelenir
   const prev = useRef<string | undefined>(undefined);
+  const prevOut = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    // Onaydan sonra çıktılar da bitince tablo (çıktı sayıları) tazelenir
+    const out = status.data?.outcomesState;
+    if (prevOut.current === "Running" && out === "Done" && status.data?.state === "Applied") {
+      toast.success("Öğrenim çıktıları da işlendi.");
+      qc.invalidateQueries({ queryKey: ["bi-faculties"] });
+    }
+    prevOut.current = out;
+  }, [status.data, qc, toast]);
   useEffect(() => {
     const st = status.data?.state;
     if (prev.current === "Running" && st === "Ready") setPanelOpen(true);   // panelin açılması yeterli bildirim
@@ -121,24 +132,34 @@ export default function BolognaPage() {
 }
 
 function JobBanner({ st, onOpen }: { st: BiStatus; onOpen: () => void }) {
-  const pct = st.state === "Running"
-    ? Math.round(((st.programsTotal ? st.programsDone / st.programsTotal : 0) * 0.3 + (st.coursesTotal ? st.coursesDone / st.coursesTotal : 0) * 0.7) * 100)
-    : 100;
+  const pct = st.state === "Running" ? Math.round((st.programsTotal ? st.programsDone / st.programsTotal : 0) * 100) : 100;
+  const outRunning = st.outcomesState === "Running" && (st.state === "Ready" || st.state === "Applying" || st.state === "Applied");
+  const outPct = st.outcomesTotal ? Math.round((st.outcomesDone / st.outcomesTotal) * 100) : 0;
   const units = st.units.length > 3 ? `${st.units.slice(0, 3).join(", ")} ve ${st.units.length - 3} birim daha` : st.units.join(", ");
   return (
     <div className={`card mb-4 border p-4 ${st.state === "Failed" ? "border-red-200" : "border-orange-200"}`}>
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
-          {st.state === "Running" && <div className="text-sm font-medium">Veriler çekiliyor: {units}</div>}
-          {st.state === "Ready" && <div className="text-sm font-medium">Veriler çekildi, onayınızı bekliyor: {units}</div>}
+          {st.state === "Running" && <div className="text-sm font-medium">Ders listeleri çekiliyor: {units}</div>}
+          {st.state === "Ready" && <div className="text-sm font-medium">Ders listeleri çekildi, onayınızı bekliyor: {units}</div>}
           {st.state === "Applying" && <div className="text-sm font-medium">Sisteme işleniyor… {st.message ?? ""}</div>}
           {st.state === "Applied" && <div className="text-sm font-medium">Aktarım tamamlandı: {units}</div>}
           {st.state === "Failed" && <div className="text-sm font-medium text-red-700">Aktarım başarısız: {st.error}</div>}
           <div className="mt-0.5 text-xs text-stone-500">
             {st.state === "Running"
-              ? `${num(st.programsDone)} / ${num(st.programsTotal)} bölüm · ${num(st.coursesDone)} / ${num(st.coursesTotal)} ders ayrıntısı`
+              ? `${num(st.programsDone)} / ${num(st.programsTotal)} bölüm · ${num(st.coursesTotal)} ders`
               : `${st.startedBy ?? ""} · ${dateTime(st.startedAt)}`}
           </div>
+          {outRunning && (
+            <div className="mt-2 text-xs text-stone-600">
+              Öğrenim çıktıları arkada çekiliyor: {num(st.outcomesDone)} / {num(st.outcomesTotal)} ders.{" "}
+              {st.state === "Ready" ? "Beklemeden onaylayabilirsiniz; onaydan sonra gelen çıktılar da işlenir." : "Geldikçe ilgili bölümlere yazılıyor."}
+              <div className="mt-1 h-1.5 w-full max-w-md rounded-full bg-stone-100"><div className="h-1.5 rounded-full bg-orange-400 transition-all" style={{ width: `${outPct}%` }} /></div>
+            </div>
+          )}
+          {st.state === "Applied" && st.outcomesState === "Done" && (
+            <div className="mt-1 text-xs text-stone-500">Öğrenim çıktıları da işlendi{st.outcomeFailures ? `; ${num(st.outcomeFailures)} dersin çıktısı okunamadı` : ""}.</div>
+          )}
         </div>
         {st.state === "Running" && (
           <div className="h-2 w-48 rounded-full bg-orange-100"><div className="h-2 rounded-full bg-orange-500 transition-all" style={{ width: `${pct}%` }} /></div>
@@ -235,7 +256,12 @@ type Tab = "preview" | "missing" | "errors";
 function ReviewPanel({ st, onClose }: { st: BiStatus; onClose: () => void }) {
   const qc = useQueryClient();
   const confirm = useConfirm();
-  const preview = useQuery({ queryKey: ["bi-preview", st.startedAt], queryFn: () => api.get<BiPreview>("/bologna/preview"), enabled: st.state !== "Applied" || !st.applied });
+  const outRunning = st.outcomesState === "Running";
+  const preview = useQuery({
+    queryKey: ["bi-preview", st.startedAt], queryFn: () => api.get<BiPreview>("/bologna/preview"),
+    enabled: st.state !== "Applied" || !st.applied,
+    refetchInterval: outRunning ? 5000 : false,   // okunamayan çıktı listeleri güncellensin
+  });
   const [tab, setTab] = useState<Tab>("preview");
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
   const [courseDec, setCourseDec] = useState<Record<string, Record<string, "keep" | "delete">>>({});
@@ -270,7 +296,8 @@ function ReviewPanel({ st, onClose }: { st: BiStatus; onClose: () => void }) {
   const submit = async () => {
     const ok = await confirm({
       title: "Veriler sisteme işlensin mi?",
-      message: `${p!.totals.units} birimin ${p!.totals.departments - excluded.size} bölümü işlenecek. Yeni fakülte ve bölümler eklenir, ders katalogları ve öğrenme çıktıları güncellenir. Açılmış dersler, sınavlar ve notlar silinmez.`,
+      message: `${p!.totals.units} birimin ${p!.totals.departments - excluded.size} bölümü işlenecek. Yeni fakülte ve bölümler eklenir, ders katalogları ve öğrenme çıktıları güncellenir. Açılmış dersler, sınavlar ve notlar silinmez.`
+        + (outRunning ? ` Öğrenim çıktılarının ${num(st.outcomesTotal - st.outcomesDone)} tanesi henüz gelmedi; onaydan sonra arkada çekilip bu bölümlere yazılacak.` : ""),
       confirmText: "Onayla ve işle",
     });
     if (ok) apply.mutate();
@@ -291,6 +318,12 @@ function ReviewPanel({ st, onClose }: { st: BiStatus; onClose: () => void }) {
         {st.state === "Applied" && st.applied ? (
           <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
             <Alert kind="success">Aktarım sisteme işlendi.</Alert>
+            {outRunning && (
+              <Alert kind="info">Öğrenim çıktıları arkada çekilmeye devam ediyor: {num(st.outcomesDone)} / {num(st.outcomesTotal)} ders. Geldikçe ilgili bölümlerin kataloğuna ve açılmış derslerine yazılıyor; bu pencereyi kapatabilirsiniz.</Alert>
+            )}
+            {st.outcomesState === "Done" && (
+              <Alert kind="success">Öğrenim çıktıları da işlendi{st.outcomeFailures ? `; ${num(st.outcomeFailures)} dersin çıktısı Bologna'dan okunamadı` : ""}.</Alert>
+            )}
             <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
               {([["Yeni birim", st.applied.newFaculties], ["Yeni bölüm", st.applied.newDepartments], ["Güncellenen bölüm", st.applied.updatedDepartments],
                 ["Katalog dersi", st.applied.courses], ["Silinen ders", st.applied.deletedCourses], ["Saklanan ders", st.applied.keptCourses],
@@ -310,8 +343,13 @@ function ReviewPanel({ st, onClose }: { st: BiStatus; onClose: () => void }) {
               <Chip tone="gray">Aynı {p.totals.sameCourses}</Chip>
               <Chip tone="red">Bologna'da yok {p.totals.missingCourses + p.totals.missingDepartments}</Chip>
               {p.totals.errors > 0 && <Chip tone="red">Hatalı {p.totals.errors}</Chip>}
-              <Chip tone="gray">Öğrenme çıktısı {num(p.totals.outcomes)}</Chip>
+              <Chip tone="gray">Öğrenme çıktısı {num(st.totals?.outcomes ?? p.totals.outcomes)}{outRunning ? ` (${num(st.outcomesDone)} / ${num(st.outcomesTotal)} ders okundu)` : ""}</Chip>
             </div>
+            {outRunning && st.state === "Ready" && (
+              <div className="border-b border-stone-100 bg-orange-50 px-6 py-2 text-xs text-orange-800">
+                Ders listeleri hazır. Öğrenim çıktıları arkada çekiliyor; Bologna sitesi ders başına 1-2 saniyede yanıt verdiği için bu kısım birkaç dakika sürebilir. Beklemeden onaylayabilirsiniz, sonradan gelen çıktılar da işlenir.
+              </div>
+            )}
             <div className="flex gap-1 border-b border-stone-200 px-6">
               {([["preview", "Önizleme"], ["missing", `Bologna'da olmayanlar${missingCount + missingDepts.length ? ` (${missingCount + missingDepts.length})` : ""}`],
                 ["errors", `Hatalar${errorDepts.length ? ` (${errorDepts.length})` : ""}`]] as [Tab, string][]).map(([t, l]) => (
@@ -403,6 +441,7 @@ function DeptNode({ d, excluded, toggle }: { d: BiDepartment; excluded: boolean;
     queryKey: ["bi-dept", d.key],
     queryFn: () => api.get<BiDepartmentDetail>(`/bologna/preview/department?key=${encodeURIComponent(d.key)}`),
     enabled: open && !d.error,
+    refetchInterval: (q) => (q.state.data?.courses.some((c) => c.outcomeCount === null) ? 4000 : false),
   });
   return (
     <div className={`mt-1 rounded-lg ${excluded ? "opacity-50" : ""}`}>
@@ -440,7 +479,7 @@ function DeptNode({ d, excluded, toggle }: { d: BiDepartment; excluded: boolean;
                     <td className="px-3 py-1.5"><div>{c.name}</div>{c.coordinator && <div className="text-stone-400">{c.coordinator}</div>}</td>
                     <td className="px-3 py-1.5 text-right tabular-nums">{c.semester}</td>
                     <td className="px-3 py-1.5 text-right tabular-nums">{c.ects}</td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">{c.outcomeCount}</td>
+                    <td className="px-3 py-1.5 text-right tabular-nums" title={c.outcomeCount === null ? "Öğrenim çıktıları henüz çekilmedi" : undefined}>{c.outcomeCount ?? <span className="text-stone-300">…</span>}</td>
                     <td className={`px-3 py-1.5 ${STATUS[c.status].cls}`}>{STATUS[c.status].label}{c.changes ? `: ${c.changes}` : ""}</td>
                   </tr>
                 ))}

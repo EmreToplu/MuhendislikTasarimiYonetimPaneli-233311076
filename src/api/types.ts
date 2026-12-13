@@ -83,12 +83,14 @@ export interface BiScan { url: string; units: BiUnitScan[]; skippedInstitutes: n
 export interface BiTotals { units: number; newFaculties: number; departments: number; newDepartments: number; newCourses: number; changedCourses: number; sameCourses: number; missingCourses: number; missingDepartments: number; errors: number; outcomes: number }
 export interface BiApplied { newFaculties: number; newDepartments: number; updatedDepartments: number; courses: number; deletedCourses: number; keptCourses: number; passiveDepartments: number; skippedPrograms: number }
 export type BiState = "Idle" | "Running" | "Ready" | "Failed" | "Applying" | "Applied";
-export interface BiStatus { state: BiState; startedAt: string | null; finishedAt: string | null; startedBy: string | null; units: string[]; programsDone: number; programsTotal: number; coursesDone: number; coursesTotal: number; error: string | null; message: string | null; totals: BiTotals | null; applied: BiApplied | null }
+export interface BiStatus { state: BiState; startedAt: string | null; finishedAt: string | null; startedBy: string | null; units: string[]; programsDone: number; programsTotal: number; coursesDone: number; coursesTotal: number; error: string | null; message: string | null; totals: BiTotals | null; applied: BiApplied | null;
+  /** 2. aşama (öğrenim çıktıları): null başlamadı, Running sürüyor, Done bitti, Cancelled vazgeçildi. */
+  outcomesState: "Running" | "Done" | "Cancelled" | null; outcomesDone: number; outcomesTotal: number; outcomeFailures: number }
 export interface BiDepartment { key: string; name: string; programType: string; bolognaDepartment: string; departmentId: number | null; isNew: boolean; error: string | null; newCount: number; changedCount: number; sameCount: number; missingCount: number; editedCount: number; outcomeFailures: string[] }
 export interface BiSystemDepartment { departmentId: number; name: string; catalogCourseCount: number; isActive: boolean }
 export interface BiUnit { name: string; facultyId: number | null; isNew: boolean; departments: BiDepartment[]; missingDepartments: BiSystemDepartment[] }
 export interface BiPreview { units: BiUnit[]; totals: BiTotals }
 export type BiCourseStatus = "new" | "changed" | "same" | "edited";
-export interface BiCourse { code: string; name: string; semester: number; ects: number; type: string; coordinator: string; outcomeCount: number; status: BiCourseStatus; changes: string | null }
+export interface BiCourse { code: string; name: string; semester: number; ects: number; type: string; coordinator: string; /** null: henüz çekilmedi */ outcomeCount: number | null; status: BiCourseStatus; changes: string | null }
 export interface BiMissingCourse { code: string; name: string; edited: boolean }
 export interface BiDepartmentDetail { key: string; courses: BiCourse[]; missing: BiMissingCourse[] }
