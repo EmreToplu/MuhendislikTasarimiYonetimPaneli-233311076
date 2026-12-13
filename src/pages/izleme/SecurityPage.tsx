@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api, qs } from "../../api/client";
 import type { Page, SecurityEvent, SecurityEventType } from "../../api/types";
-import { Empty, Pager, TableCard } from "../../components/common";
+import { Details, Empty, Pager, TableCard } from "../../components/common";
 import { ErrorText, PageHeader, Spinner } from "../../components/ui";
 import { EVENT_LABEL, dateTime } from "../../lib";
 
@@ -16,6 +16,7 @@ export default function SecurityPage() {
   const [q, setQ] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [open, setOpen] = useState<number | null>(null);
   useEffect(() => { const t = setTimeout(() => { setSearch(q); setPage(1); }, 300); return () => clearTimeout(t); }, [q]);
   const list = useQuery({
     queryKey: ["security", type, search, page],
@@ -35,7 +36,7 @@ export default function SecurityPage() {
           </select>
         </div>
         <div className="min-w-[220px] flex-1">
-          <label className="label">Hesap ya da IP</label>
+          <label className="label">Hesap, ad ya da IP</label>
           <input className="input" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
       </div>
@@ -43,13 +44,33 @@ export default function SecurityPage() {
         <TableCard head={<tr><th className="px-4 py-2.5">Zaman</th><th className="px-4 py-2.5">Olay</th><th className="px-4 py-2.5">Hesap</th><th className="px-4 py-2.5">IP</th><th className="px-4 py-2.5">Ayrıntı</th></tr>}
           footer={<Pager page={page} pageSize={25} total={list.data!.total} onPage={setPage} />}>
           {list.data!.items.map((e) => (
-            <tr key={e.id}>
-              <td className="whitespace-nowrap px-4 py-2.5 text-stone-600">{dateTime(e.at)}</td>
-              <td className="px-4 py-2.5"><span className={`badge ${TONE[e.type]}`}>{EVENT_LABEL[e.type]}</span></td>
-              <td className="px-4 py-2.5">{e.account || "-"}</td>
-              <td className="px-4 py-2.5 font-mono text-xs text-stone-600">{e.ip || "-"}</td>
-              <td className="px-4 py-2.5 text-stone-600"><div>{e.detail}</div>{e.path && <div className="font-mono text-xs text-stone-400">{e.path}</div>}</td>
-            </tr>
+            <Fragment key={e.id}>
+              <tr className={`cursor-pointer transition ${open === e.id ? "row-open" : "hover:bg-orange-50/40"}`} onClick={() => setOpen(open === e.id ? null : e.id)}>
+                <td className="whitespace-nowrap px-4 py-2.5 text-stone-600">{dateTime(e.at)}</td>
+                <td className="px-4 py-2.5"><span className={`badge ${TONE[e.type]}`}>{EVENT_LABEL[e.type]}</span></td>
+                <td className="px-4 py-2.5"><div>{e.accountName ?? e.account ?? "-"}</div>{e.accountName && <div className="text-xs text-stone-400">{e.account}</div>}</td>
+                <td className="px-4 py-2.5 font-mono text-xs text-stone-600">{e.ip || "-"}</td>
+                <td className="px-4 py-2.5 text-stone-600"><div>{e.detail} <span className="text-xs text-stone-400">{open === e.id ? "▲" : "▼"}</span></div>{e.path && <div className="font-mono text-xs text-stone-400">{[e.method, e.path].filter(Boolean).join(" ")}</div>}</td>
+              </tr>
+              {open === e.id && (
+                <tr><td colSpan={5} className="row-detail px-4 py-3">
+                  <Details rows={[
+                    ["Olay", EVENT_LABEL[e.type]],
+                    ["Ayrıntı", e.detail || "-"],
+                    ["Hesap", e.account || "-"],
+                    ["Hesap sahibi", [e.accountName, e.accountRole].filter(Boolean).join(" · ") || "Sistemde kayıtlı değil"],
+                    ["Birimi", e.accountUnit || "-"],
+                    ["İşlemi yapan", e.actor ?? "Oturum yok"],
+                    ["IP adresi", e.ip || "-"],
+                    ["Son 24 saatte başarısız giriş", e.recentFailuresAccount == null ? "-" : `Bu hesap: ${e.recentFailuresAccount} · Bu IP: ${e.recentFailuresIp ?? "-"}`],
+                    ["Tarayıcı", e.userAgent ?? "-"],
+                    ["İstek", [e.method, e.path].filter(Boolean).join(" ") + (e.query ?? "") || "-"],
+                    ["Geldiği sayfa", e.referer ?? "-"],
+                    ["İzleme numarası", e.traceId ?? "-"],
+                  ]} />
+                </td></tr>
+              )}
+            </Fragment>
           ))}
           {list.data!.items.length === 0 && <tr><td colSpan={5}><Empty>Kayıt yok.</Empty></td></tr>}
         </TableCard>

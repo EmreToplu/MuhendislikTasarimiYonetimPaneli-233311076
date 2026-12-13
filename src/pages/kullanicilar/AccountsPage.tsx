@@ -165,11 +165,13 @@ function UserDialog({ user, faculties, departments, onClose, onSaved }: {
   onClose: () => void; onSaved: (created: CreateUserResult | null) => void;
 }) {
   const head = user?.isDepartmentHead ?? false;
+  // Fakülte kaydı olmayan eski hesaplarda fakülte bölümünden bulunur
+  const initialFaculty = user?.facultyId ?? departments.find((d) => d.id === user?.departmentId)?.facultyId ?? null;
   const [form, setForm] = useState<SaveUser>({
     fullName: user?.fullName ?? "", title: user?.title ?? "", email: user?.email ?? "", staffNo: user?.staffNo ?? "",
-    role: user?.role ?? "Instructor", facultyId: user?.facultyId ?? null, departmentId: user?.departmentId ?? null,
+    role: user?.role ?? "Instructor", facultyId: initialFaculty, departmentId: user?.departmentId ?? null,
   });
-  const [facultyFilter, setFacultyFilter] = useState<number | null>(user?.facultyId ?? null);
+  const [facultyFilter, setFacultyFilter] = useState<number | null>(initialFaculty);
   const set = (p: Partial<SaveUser>) => setForm((f) => ({ ...f, ...p }));
   const save = useMutation({
     mutationFn: () => user
@@ -177,7 +179,8 @@ function UserDialog({ user, faculties, departments, onClose, onSaved }: {
       : api.post<CreateUserResult>("/users", form),
     onSuccess: onSaved,
   });
-  const depts = departments.filter((d) => d.isActive && (facultyFilter == null || d.facultyId === facultyFilter));
+  // Bölüm yalnızca seçilen fakültenin bölümlerinden seçilir; fakülte seçilmeden bölüm listesi kapalıdır.
+  const depts = facultyFilter == null ? [] : departments.filter((d) => d.isActive && d.facultyId === facultyFilter);
   const roles: UserRole[] = head ? ["DepartmentHead"] : ["Dean", "Instructor", "Assistant"];
 
   return (
@@ -201,7 +204,7 @@ function UserDialog({ user, faculties, departments, onClose, onSaved }: {
             {roles.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
           </select>
           <p className="mt-1 text-xs text-stone-500">
-            {head ? "Bölüm başkanının rolünü ve bölümünü ilgili fakültenin dekanı değiştirir (Dekanlık Yönetimi > Fakülte ve bölümler)."
+            {head ? "Bölüm başkanının rolünü ve bölümünü ilgili fakültenin dekanı değiştirir (Dekanlık Yönetimi > Bölümler)."
               : "Bölüm başkanı bu panelden atanmaz; başkanı ilgili fakültenin dekanı atar."}
           </p>
         </div>
@@ -217,15 +220,20 @@ function UserDialog({ user, faculties, departments, onClose, onSaved }: {
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className="label">Fakülte</label>
-              <select className="input" value={facultyFilter ?? ""} disabled={head} onChange={(e) => { setFacultyFilter(e.target.value ? Number(e.target.value) : null); set({ departmentId: null }); }}>
-                <option value="">Tümü</option>
-                {faculties.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+              <select className="input" value={facultyFilter ?? ""} disabled={head} onChange={(e) => {
+                const fid = e.target.value ? Number(e.target.value) : null;
+                setFacultyFilter(fid); set({ facultyId: fid, departmentId: null });
+              }}>
+                <option value="">Seçin</option>
+                {faculties.filter((f) => f.isActive || f.id === facultyFilter).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
               </select>
             </div>
             <div>
               <label className="label">Bölüm</label>
-              <select className="input" value={form.departmentId ?? ""} disabled={head} onChange={(e) => set({ departmentId: e.target.value ? Number(e.target.value) : null })}>
-                <option value="">Seçin</option>
+              <select className="input" value={form.departmentId ?? ""} disabled={head || facultyFilter == null}
+                title={facultyFilter == null ? "Önce fakülte seçin" : undefined}
+                onChange={(e) => set({ departmentId: e.target.value ? Number(e.target.value) : null })}>
+                <option value="">{facultyFilter == null ? "Önce fakülte seçin" : "Seçin"}</option>
                 {depts.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                 {form.departmentId && !depts.some((d) => d.id === form.departmentId) && (
                   <option value={form.departmentId}>{departments.find((d) => d.id === form.departmentId)?.name ?? "Mevcut bölüm"}</option>

@@ -55,7 +55,7 @@ export default function AiUsagePage() {
             <TableCard head={<tr><th className="px-4 py-2.5">Zaman</th><th className="px-4 py-2.5">Kullanıcı</th><th className="px-4 py-2.5">Özellik</th><th className="px-4 py-2.5">Model</th><th className="px-4 py-2.5 text-right">Süre</th><th className="px-4 py-2.5">Sonuç</th></tr>}>
               {q.data!.recent.map((r) => (
                 <Fragment key={r.id}>
-                  <tr className="cursor-pointer hover:bg-orange-50/40" onClick={() => setOpen(open === r.id ? null : r.id)}>
+                  <tr className={`cursor-pointer transition ${open === r.id ? "row-open" : "hover:bg-orange-50/40"}`} onClick={() => setOpen(open === r.id ? null : r.id)}>
                     <td className="whitespace-nowrap px-4 py-2.5 text-stone-600">{dateTime(r.at)}</td>
                     <td className="px-4 py-2.5"><div>{r.userName ?? "-"}</div><div className="text-xs text-stone-500">{r.unit}</div></td>
                     <td className="px-4 py-2.5">{r.feature}</td>
@@ -64,13 +64,14 @@ export default function AiUsagePage() {
                     <td className={`px-4 py-2.5 ${r.success ? "text-emerald-700" : "text-red-700"}`}>{r.success ? "Başarılı" : r.errorCode ?? "Hata"} <span className="text-xs text-stone-400">{open === r.id ? "▲" : "▼"}</span></td>
                   </tr>
                   {open === r.id && (
-                    <tr><td colSpan={6} className="bg-stone-50 px-4 py-3">
+                    <tr><td colSpan={6} className="row-detail px-4 py-3">
                       <Details rows={[
                         ["Kullanıcı", [r.userName, r.userRole, r.email].filter(Boolean).join(" · ") || "-"],
                         ["Birim", r.unit ?? "-"],
                         ["IP adresi", r.ip ?? "-"],
                         ["Tarayıcı", r.userAgent ?? "-"],
                         ["İstek", r.requestPath ?? "-"],
+                        ["Anahtar", r.apiKey ?? "-"],
                         ["Model", `${r.model}${r.modelVersion ? ` (${r.modelVersion})` : ""}`],
                         ["Gönderilen / alınan", `${num(r.promptChars)} / ${num(r.responseChars)} karakter`],
                         ["Süre", r.durationMs ? `${num(r.durationMs)} ms` : "-"],

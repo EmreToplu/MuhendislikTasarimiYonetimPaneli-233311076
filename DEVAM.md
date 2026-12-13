@@ -57,3 +57,10 @@ Kullanıcının kararları:
 - Bologna ders ayrıntısı sunucusu saniyede 1-2 ders veriyor; aktarım iki aşamaya ayrıldı. 1. aşama yalnızca bölümlerin ders listeleri (birkaç saniye), inceleme hemen açılır. 2. aşama öğrenim çıktıları arkada çekilir; banner ve inceleme panelinde ilerleme ("Öğrenim çıktıları arkada çekiliyor: 230 / 665 ders"), ders tablosunda gelmemiş ÖÇ "…". Beklemeden onaylanabilir; sonradan gelen çıktılar işlenmiş bölümlere yazılır, bitince "Öğrenim çıktıları da işlendi" bildirimi ve tablo tazelenir.
 - Arka uç ayrıntısı ana deponun DEVAM.md'sinde (71. madde).
 
+## 13.12.2026 (sabah): anahtar sırası, hesap formu, güvenlik olayları, açık satır rengi
+
+- Anahtarlar ve model sırası: sıra sütunu, "Birincil" / "N. yedek" rozeti, ↑ ↓ ve "Birincil yap" (`PUT /ai/keys/order`). Birincil anahtar geçersiz, yetkisiz ya da kotası dolmuşsa sistem sıradaki yedeğe geçer; YZ kullanım ayrıntısında hangi anahtarın kullanıldığı görünür. Model listesi Gemini API'nin güncel metin modelleri (Gemini 4 Hydrogen/Neon/Carbon dahil).
+- Hesap ekle/düzenle: fakülte seçilmeden bölüm seçilemez.
+- Güvenlik olayları: satır açılınca hesap sahibi, rolü, birimi, işlemi yapan, tarayıcı, istek, geldiği sayfa, izleme numarası, son 24 saatte başarısız giriş sayıları.
+- Açılan satırlar turuncu (`row-open`, `row-detail`): işlem kayıtları, YZ kullanımı, güvenlik olayları.
+

@@ -60,7 +60,7 @@ export default function AuditPage() {
             const hasDetail = true;
             return (
               <Fragment key={r.id}>
-                <tr className={hasDetail ? "cursor-pointer hover:bg-orange-50/40" : ""} onClick={() => hasDetail && setOpenId(openId === r.id ? null : r.id)}>
+                <tr className={hasDetail ? `cursor-pointer transition ${openId === r.id ? "row-open" : "hover:bg-orange-50/40"}` : ""} onClick={() => hasDetail && setOpenId(openId === r.id ? null : r.id)}>
                   <td className="whitespace-nowrap px-4 py-2.5 text-stone-600">{dateTime(r.at)}</td>
                   <td className="px-4 py-2.5"><div>{r.userName}</div><div className="text-xs text-stone-400">{[r.userRole, r.ip].filter(Boolean).join(" · ")}</div></td>
                   <td className="px-4 py-2.5">{label(r.action)}{hasDetail && <span className="ml-1 text-xs text-stone-400">{openId === r.id ? "▲" : "▼"}</span>}</td>
@@ -68,7 +68,7 @@ export default function AuditPage() {
                   <td className="px-4 py-2.5 text-stone-600">{r.reason ?? ""}</td>
                 </tr>
                 {openId === r.id && hasDetail && (
-                  <tr><td colSpan={5} className="bg-stone-50 px-4 py-3">
+                  <tr><td colSpan={5} className="row-detail px-4 py-3">
                     <Details rows={[
                       ["Kullanıcı", [r.userName, r.userRole].filter(Boolean).join(" · ")],
                       ["IP adresi", r.ip ?? "-"],

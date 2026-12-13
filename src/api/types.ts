@@ -44,14 +44,16 @@ export interface OpticalLayout {
 }
 
 export interface AiGlobal { aiEnabled: boolean; keyConfigured: boolean }
-export interface AiKey { id: number; label: string; hint: string; createdAt: string; active: boolean }
+/** order: 1 birincil, 2 1. yedek… */
+export interface AiKey { id: number; label: string; hint: string; createdAt: string; active: boolean; order: number }
 export interface AiModelInfo { id: string; name: string; note: string }
 export interface AiModelRow { model: string; name: string; enabled: boolean }
 export interface AiModels { catalog: AiModelInfo[]; order: AiModelRow[]; retryDelaySeconds: number; isDefault: boolean }
 export interface AiUnit { id: number; kind: "faculty" | "department"; name: string; facultyId: number | null; enabled: boolean; requests30d: number; errors30d: number }
 export interface AiUsageRow { unit: string; requests: number; errors: number; promptChars: number; responseChars: number }
 export interface AiLog { id: number; at: string; userName: string | null; unit: string | null; feature: string; model: string; promptChars: number; responseChars: number; success: boolean; errorCode: string | null;
-  modelVersion: string | null; userRole: string | null; email: string | null; ip: string | null; userAgent: string | null; requestPath: string | null; durationMs: number; errorMessage: string | null }
+  modelVersion: string | null; userRole: string | null; email: string | null; ip: string | null; userAgent: string | null; requestPath: string | null; durationMs: number; errorMessage: string | null;
+  /** İstekte kullanılan anahtar ("Birincil anahtar (Ana …abcd)") */ apiKey: string | null }
 export interface AiUsage { byUnit: AiUsageRow[]; byModel: AiUsageRow[]; recent: AiLog[]; total30d: number; errors30d: number }
 
 export type BackupKind = "Otomatik" | "Elle" | "GeriYuklemeOncesi" | "Yuklenen";
@@ -64,7 +66,13 @@ export interface BackupStatus {
 
 export interface ErrorRow { id: number; errorNo: string; at: string; status: number; code: string; method: string; path: string; userId: number | null; userName: string | null; message: string; detail: string;
   query: string | null; ip: string | null; userAgent: string | null; userRole: string | null; traceId: string | null }
-export interface SecurityEvent { id: number; at: string; type: SecurityEventType; account: string; ip: string; path: string; detail: string }
+export interface SecurityEvent {
+  id: number; at: string; type: SecurityEventType; account: string; ip: string; path: string; detail: string;
+  method: string | null; query: string | null; userAgent: string | null; referer: string | null; traceId: string | null;
+  /** İşlemi yapan oturum (ör. hesabı kilitleyen yönetici) */ actor: string | null;
+  accountName: string | null; accountRole: string | null; accountUnit: string | null;
+  /** Son 24 saatte başarısız giriş sayısı (bu olay dahil) */ recentFailuresAccount: number | null; recentFailuresIp: number | null;
+}
 
 export interface AuditDetail { label: string; old: string | null; new: string | null }
 export interface AuditRow {

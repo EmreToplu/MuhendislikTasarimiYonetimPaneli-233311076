@@ -28,14 +28,26 @@ function AiKeysCard() {
 
   const add = useMutation({
     mutationFn: () => api.post<AiKey>("/ai/keys", { label, key }),
-    onSuccess: () => { toast.success("API anahtarı eklendi. Sistem bundan sonra bu anahtarı kullanır."); setAdding(false); setLabel(""); setKey(""); refresh(); },
+    onSuccess: () => { toast.success("API anahtarı eklendi ve birincil yapıldı; öncekiler yedeğe geçti."); setAdding(false); setLabel(""); setKey(""); refresh(); },
     onError: (e) => toast.error(errorText(e)),
   });
+  // Sıra: ilk anahtar birincil, sonrakiler sırasıyla yedek
+  const reorder = useMutation({
+    mutationFn: (ids: number[]) => api.put<AiKey[]>("/ai/keys/order", { ids }),
+    onSuccess: (list) => { qc.setQueryData(["ai-keys"], list); toast.success("Anahtar sırası kaydedildi."); },
+    onError: (e) => toast.error(errorText(e)),
+  });
+  const move = (i: number, to: number) => {
+    const ids = (keys.data ?? []).map((k) => k.id);
+    const [x] = ids.splice(i, 1);
+    ids.splice(to, 0, x);
+    reorder.mutate(ids);
+  };
 
   const remove = async (k: AiKey) => {
     const ok = await confirm({
       title: "API anahtarı silinsin mi?",
-      message: `${k.label} (…${k.hint}) silinecek. ${k.active ? "Bu anahtar şu an kullanımda; silinince yalnızca yeni bir anahtar eklenene ya da .env anahtarı varsa yapay zekâ çalışır." : ""}`,
+      message: `${k.label} (…${k.hint}) silinecek. ${k.active ? "Bu anahtar birincil; silinince sıradaki yedek anahtar birincil olur (yedek yoksa yalnızca .env anahtarı kullanılır)." : ""}`,
       confirmText: "Sil", tone: "danger",
     });
     if (!ok) return;
@@ -51,7 +63,7 @@ function AiKeysCard() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">Gemini API anahtarları</h2>
-          <p className="mt-1 text-sm text-stone-600">Yapay zekâ özellikleri bu anahtarlarla çalışır. Anahtarlar şifreli saklanır, ekranda yalnızca son 4 karakter görünür.</p>
+          <p className="mt-1 text-sm text-stone-600">Yapay zekâ önce birincil anahtarı kullanır. Anahtar geçersizse, yetkisi yoksa ya da kotası dolduysa sıradaki yedek anahtara geçer. Yeni eklenen anahtar birincil olur; sırayı oklarla ya da "Birincil yap" ile değiştirebilirsiniz. Anahtarlar şifreli saklanır, ekranda yalnızca son 4 karakter görünür.</p>
         </div>
         <button className="btn-gold" onClick={() => setAdding(true)}>+ Anahtar ekle</button>
       </div>
@@ -59,18 +71,28 @@ function AiKeysCard() {
       {keys.isLoading ? <Spinner /> : keys.error ? <ErrorText error={keys.error} /> : (
         <div className="overflow-x-auto">
           <table className="table">
-            <thead><tr><th>Ad</th><th>Anahtar</th><th>Eklenme</th><th>Durum</th><th className="text-right">İşlem</th></tr></thead>
+            <thead><tr><th className="w-12">Sıra</th><th>Ad</th><th>Anahtar</th><th>Eklenme</th><th>Durum</th><th className="text-right">İşlem</th></tr></thead>
             <tbody>
-              {(keys.data ?? []).map((k) => (
+              {(keys.data ?? []).map((k, i, all) => (
                 <tr key={k.id}>
+                  <td className="tabular-nums text-stone-500">{i + 1}</td>
                   <td>{k.label}</td>
                   <td className="font-mono text-xs">…{k.hint}</td>
                   <td className="text-xs text-stone-600">{new Date(k.createdAt).toLocaleDateString("tr-TR")}</td>
-                  <td>{k.active ? <span className="badge bg-emerald-100 text-emerald-800">Kullanımda</span> : <span className="badge bg-stone-200 text-stone-700">Yedek</span>}</td>
-                  <td className="text-right"><button className="btn-outline btn-sm" onClick={() => remove(k)}>Sil</button></td>
+                  <td>{i === 0
+                    ? <span className="badge bg-emerald-100 text-emerald-800">Birincil</span>
+                    : <span className="badge bg-stone-200 text-stone-700">{i}. yedek</span>}</td>
+                  <td className="text-right">
+                    <div className="inline-flex items-center gap-1">
+                      <button className="btn-outline btn-sm" disabled={i === 0 || reorder.isPending} onClick={() => move(i, i - 1)} title="Yukarı taşı" aria-label={`${k.label} yukarı`}>↑</button>
+                      <button className="btn-outline btn-sm" disabled={i === all.length - 1 || reorder.isPending} onClick={() => move(i, i + 1)} title="Aşağı taşı" aria-label={`${k.label} aşağı`}>↓</button>
+                      {i > 0 && <button className="btn-outline btn-sm" disabled={reorder.isPending} onClick={() => move(i, 0)}>Birincil yap</button>}
+                      <button className="btn-outline btn-sm" onClick={() => remove(k)}>Sil</button>
+                    </div>
+                  </td>
                 </tr>
               ))}
-              {(keys.data ?? []).length === 0 && <tr><td colSpan={5} className="py-6 text-center text-stone-500">Kayıtlı anahtar yok. Eklenmezse yalnızca proje klasöründeki .env anahtarı kullanılır.</td></tr>}
+              {(keys.data ?? []).length === 0 && <tr><td colSpan={6} className="py-6 text-center text-stone-500">Kayıtlı anahtar yok. Eklenmezse yalnızca proje klasöründeki .env anahtarı kullanılır.</td></tr>}
             </tbody>
           </table>
         </div>
@@ -90,7 +112,7 @@ function AiKeysCard() {
             <label className="label">API anahtarı</label>
             <input className="input font-mono" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} />
           </div>
-          <p className="text-xs text-stone-500">Anahtar eklendikten sonra tekrar görüntülenmez. Mevcut anahtarı silip yenisini eklediğinizde sistem yeni anahtarla çalışır.</p>
+          <p className="text-xs text-stone-500">Anahtar eklendikten sonra tekrar görüntülenmez. Yeni anahtar birincil olur, mevcut anahtarlar yedek olarak kalır.</p>
           <ErrorText error={add.error} />
         </div>
       </Modal>
