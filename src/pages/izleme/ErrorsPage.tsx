@@ -23,7 +23,7 @@ export default function ErrorsPage() {
   return (
     <div>
       <PageHeader title="Hata kayıtları"
-        subtitle="Ana sistemde oluşan beklenmeyen hatalar. Kullanıcı hata ekranında 8 haneli bir numara görür; o numarayı buraya yazarak hatanın ayrıntısını bulun." />
+        subtitle="Ana sistemde oluşan beklenmeyen hatalar ve sunucu taraflı (5xx) hatalar. Kullanıcı hata ekranında 8 haneli bir numara görür; o numarayı buraya yazarak kimin, hangi IP adresinden, hangi istekte hata aldığını ve teknik ayrıntıyı bulun. Liste boşsa sistemde henüz beklenmeyen hata oluşmamıştır." />
       <div className="card mb-4 flex flex-wrap items-end gap-3 p-4">
         <div className="min-w-[220px] flex-1">
           <label className="label">Hata numarası ya da adres</label>
@@ -40,7 +40,7 @@ export default function ErrorsPage() {
               <td className="px-4 py-2.5 font-mono font-semibold">{e.errorNo}</td>
               <td className="whitespace-nowrap px-4 py-2.5 text-stone-600">{dateTime(e.at)}</td>
               <td className="px-4 py-2.5 font-mono text-xs text-stone-600">{e.method} {e.path}</td>
-              <td className="px-4 py-2.5 text-stone-600">{e.userName ?? "-"}</td>
+              <td className="px-4 py-2.5 text-stone-600"><div>{e.userName ?? "-"}</div><div className="font-mono text-xs text-stone-400">{e.ip ?? ""}</div></td>
               <td className="max-w-md truncate px-4 py-2.5" title={e.message}>{e.message}</td>
             </tr>
           ))}
@@ -53,7 +53,11 @@ export default function ErrorsPage() {
             <dt className="text-stone-500">Zaman</dt><dd>{dateTime(open.at)}</dd>
             <dt className="text-stone-500">İstek</dt><dd className="font-mono text-xs">{open.method} {open.path}</dd>
             <dt className="text-stone-500">Durum kodu</dt><dd>{open.status} · {open.code}</dd>
-            <dt className="text-stone-500">Kullanıcı</dt><dd>{open.userName ?? "-"}{open.userId ? ` (#${open.userId})` : ""}</dd>
+            <dt className="text-stone-500">Kullanıcı</dt><dd>{open.userName ?? "Oturum yok"}{open.userId ? ` (#${open.userId})` : ""}{open.userRole ? ` · ${open.userRole}` : ""}</dd>
+            <dt className="text-stone-500">IP adresi</dt><dd className="font-mono text-xs">{open.ip ?? "-"}</dd>
+            <dt className="text-stone-500">Tarayıcı</dt><dd className="break-all text-xs">{open.userAgent ?? "-"}</dd>
+            <dt className="text-stone-500">Sorgu</dt><dd className="break-all font-mono text-xs">{open.query ?? "-"}</dd>
+            <dt className="text-stone-500">İz numarası</dt><dd className="font-mono text-xs">{open.traceId ?? "-"}</dd>
             <dt className="text-stone-500">İleti</dt><dd>{open.message}</dd>
           </dl>
           <div className="mt-4">

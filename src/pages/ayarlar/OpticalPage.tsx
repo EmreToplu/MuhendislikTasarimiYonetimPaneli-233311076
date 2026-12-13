@@ -44,12 +44,12 @@ const blank = (): OpticalLayout => ({
 });
 
 /**
- * Optik form ayarları (ana sistemdeki Dekanlık > Optik form ayarları ekranının aynısı), fakülte seçilerek.
+ * Optik form ayarları (ana sistemdeki Dekanlık Yönetimi > Optik form ayarları ekranının aynısı), fakülte seçilerek.
  * Her fakültenin kendi düzenleri ve bir aktif düzeni vardır; sınavlarda dersin fakültesinin aktif düzeni kullanılır.
  */
 export default function OpticalPage() {
   const faculties = useFaculties();
-  const [facultyId, setFacultyId] = useState<number | null>(null);
+  const [facultyId, setFacultyId] = useState<number | null>(null);   // 0 = Tümü
   useEffect(() => { if (faculties.data?.length && facultyId == null) setFacultyId(faculties.data[0].id); }, [faculties.data, facultyId]);
   return (
     <div>
@@ -58,9 +58,16 @@ export default function OpticalPage() {
         <div className="min-w-[260px]">
           <label className="label">Fakülte</label>
           <select className="input" value={facultyId ?? ""} onChange={(e) => setFacultyId(Number(e.target.value))}>
+            <option value={0}>Tümü (bütün fakülteler)</option>
             {(faculties.data ?? []).map((f) => <option key={f.id} value={f.id}>{f.name}{f.isActive ? "" : " (pasif)"}</option>)}
           </select>
         </div>
+        {facultyId === 0 && (
+          <p className="max-w-xl pb-1 text-sm text-stone-500">
+            Kaydettiğiniz düzen bütün fakültelere yazılır ve her birinde aktif yapılır. Fakültede aynı adlı düzen varsa güncellenir, yoksa eklenir.
+            Bir fakülteye özel ayar için listeden o fakülteyi seçin.
+          </p>
+        )}
       </div>
       {faculties.isLoading || facultyId == null ? <Spinner /> : <OpticalEditor key={facultyId} facultyId={facultyId} />}
     </div>
@@ -69,7 +76,21 @@ export default function OpticalPage() {
 
 function OpticalEditor({ facultyId }: { facultyId: number }) {
   const qc = useQueryClient();
-  const layouts = useQuery({ queryKey: ["layouts", facultyId], queryFn: () => api.get<OpticalLayout[]>(`/optical-layouts?facultyId=${facultyId}`) });
+  const all = facultyId === 0;
+  // Tümü: bütün fakültelerin düzenleri ad bazında tekilleştirilir (aynı adlı düzenlerden aktif olan öne alınır)
+  const layouts = useQuery({
+    queryKey: ["layouts", facultyId],
+    queryFn: async () => {
+      const list = await api.get<OpticalLayout[]>(all ? "/optical-layouts" : `/optical-layouts?facultyId=${facultyId}`);
+      if (!all) return list;
+      const byName = new Map<string, OpticalLayout>();
+      for (const l of [...list].sort((a, b) => Number(b.isActive) - Number(a.isActive))) {
+        const k = l.name.trim().toLocaleLowerCase("tr");
+        if (!byName.has(k)) byName.set(k, { ...l, isActive: false });
+      }
+      return [...byName.values()];
+    },
+  });
   const [form, setForm] = useState<OpticalLayout | null>(null);
   const [saved, setSaved] = useState(false);
 
@@ -77,9 +98,12 @@ function OpticalEditor({ facultyId }: { facultyId: number }) {
     if (layouts.data && !form) setForm(layouts.data.find((l) => l.isActive) ?? layouts.data[0] ?? blank());
   }, [layouts.data, form]);
 
-  const refresh = () => qc.invalidateQueries({ queryKey: ["layouts", facultyId] });
+  const refresh = () => qc.invalidateQueries({ queryKey: ["layouts"] });
   const save = useMutation({
-    mutationFn: () => (form!.id ? api.put<OpticalLayout>(`/optical-layouts/${form!.id}`, form) : api.post<OpticalLayout>(`/optical-layouts?facultyId=${facultyId}`, form)),
+    mutationFn: async () => {
+      if (all) { await api.put("/optical-layouts/all", form); return form!; }
+      return form!.id ? api.put<OpticalLayout>(`/optical-layouts/${form!.id}`, form) : api.post<OpticalLayout>(`/optical-layouts?facultyId=${facultyId}`, form);
+    },
     onSuccess: (l) => { setForm(l); setSaved(true); refresh(); },
   });
   const activate = useMutation({ mutationFn: (id: number) => api.post(`/optical-layouts/${id}/activate`), onSuccess: () => { refresh(); setForm((f) => f && { ...f, isActive: true }); } });
@@ -123,7 +147,7 @@ function OpticalEditor({ facultyId }: { facultyId: number }) {
           {layouts.data!.map((l) => (
             <button key={l.id} onClick={() => { setForm(l); setSaved(false); }}
               className={`rounded-full px-3 py-1 text-sm ring-1 transition ${form.id === l.id ? "bg-brand-goldSoft font-medium text-stone-900 ring-orange-300" : "text-stone-600 ring-stone-200 hover:bg-stone-50"}`}>
-              {l.name}{l.isActive && <span className="ml-1.5 text-xs text-orange-600">● aktif</span>}
+              {l.name}{!all && l.isActive && <span className="ml-1.5 text-xs text-orange-600">● aktif</span>}
             </button>
           ))}
           <button onClick={() => { setForm(blank()); setSaved(false); }}
@@ -138,19 +162,19 @@ function OpticalEditor({ facultyId }: { facultyId: number }) {
             <input className="input text-base font-semibold" value={form.name} onChange={(e) => set({ name: e.target.value })} />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {form.isActive && <span className="badge bg-emerald-100 text-emerald-800">● Aktif form</span>}
-            {form.id > 0 && !form.isActive && (
+            {!all && form.isActive && <span className="badge bg-emerald-100 text-emerald-800">● Aktif form</span>}
+            {!all && form.id > 0 && !form.isActive && (
               <>
                 <button className="btn-outline" disabled={activate.isPending} onClick={() => activate.mutate(form.id)}>Aktif yap</button>
                 <button className="btn-danger" disabled={remove.isPending} onClick={() => remove.mutate(form.id)}>Sil</button>
               </>
             )}
-            <button className="btn-primary" disabled={save.isPending} onClick={() => save.mutate()}>{save.isPending ? "Kaydediliyor…" : "Kaydet"}</button>
+            <button className="btn-primary" disabled={save.isPending} onClick={() => save.mutate()}>{save.isPending ? "Kaydediliyor…" : all ? "Bütün fakültelere kaydet" : "Kaydet"}</button>
           </div>
         </div>
         {(saved || save.error || activate.error || remove.error) && (
           <div className="mt-4 space-y-2">
-            {saved && <Alert kind="success">Ayarlar kaydedildi.</Alert>}
+            {saved && <Alert kind="success">{all ? "Düzen bütün fakültelere yazıldı ve aktif yapıldı." : "Ayarlar kaydedildi."}</Alert>}
             <ErrorText error={save.error || activate.error || remove.error} />
           </div>
         )}

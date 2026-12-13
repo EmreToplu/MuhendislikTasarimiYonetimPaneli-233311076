@@ -14,9 +14,8 @@ export default function OverviewPage({ go }: PageProps) {
   const diskPct = h.diskFreeBytes != null && h.diskTotalBytes ? Math.round((h.diskFreeBytes / h.diskTotalBytes) * 100) : null;
 
   const todo: { n: number; text: string; page: string }[] = [
-    { n: p.passwordRequests, text: "dekan / bölüm başkanı şifre talebi bekliyor", page: "talepler" },
+    { n: p.passwordRequests, text: "şifre sıfırlama talebi bekliyor", page: "talepler" },
     { n: p.lockedAccounts, text: "kilitli hesap var", page: "kilitli" },
-    { n: p.failedJobs, text: "arka plan işi başarısız oldu", page: "isler" },
     { n: p.errors24h, text: "beklenmeyen hata (son 24 saat)", page: "hatalar" },
     { n: p.securityEvents24h, text: "güvenlik olayı (son 24 saat)", page: "guvenlik" },
     { n: p.aiErrors24h, text: "başarısız yapay zekâ isteği (son 24 saat)", page: "yz-kullanim" },

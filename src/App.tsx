@@ -12,7 +12,7 @@ import OverviewPage from "./pages/OverviewPage";
 import AccountsPage from "./pages/kullanicilar/AccountsPage";
 import PasswordRequestsPage from "./pages/kullanicilar/PasswordRequestsPage";
 import LockedPage from "./pages/kullanicilar/LockedPage";
-import BolognaImportPage from "./pages/kullanicilar/BolognaImportPage";
+import BolognaPage from "./pages/kurum/BolognaPage";
 import RolesPage from "./pages/kullanicilar/RolesPage";
 import AdminsPage from "./pages/kullanicilar/AdminsPage";
 import FacultiesPage from "./pages/kurum/FacultiesPage";
@@ -24,10 +24,8 @@ import AiModelsPage from "./pages/yz/AiModelsPage";
 import AiUsagePage from "./pages/yz/AiUsagePage";
 import AiUnitsPage from "./pages/yz/AiUnitsPage";
 import SystemBackupPage from "./pages/yedek/SystemBackupPage";
-import FacultyBackupPage from "./pages/yedek/FacultyBackupPage";
 import ErrorsPage from "./pages/izleme/ErrorsPage";
 import SecurityPage from "./pages/izleme/SecurityPage";
-import JobsPage from "./pages/izleme/JobsPage";
 import AuditPage from "./pages/izleme/AuditPage";
 
 export interface PageProps { go: (id: string) => void }
@@ -41,13 +39,13 @@ const GROUPS: { title: string; items: Section[] }[] = [
     { id: "hesaplar", title: "Hesaplar", icon: "users", Component: AccountsPage },
     { id: "talepler", title: "Şifre talepleri", icon: "key", Component: PasswordRequestsPage, badge: (o) => o.pending.passwordRequests },
     { id: "kilitli", title: "Kilitli hesaplar", icon: "lock", Component: LockedPage, badge: (o) => o.pending.lockedAccounts },
-    { id: "bologna", title: "Bologna'dan aktarma", icon: "download", Component: BolognaImportPage },
     { id: "roller", title: "Rol ve yetki tablosu", icon: "table", Component: RolesPage },
     { id: "yoneticiler", title: "Yönetici hesapları", icon: "shield", Component: AdminsPage },
   ] },
   { title: "Kurum yapısı", items: [
     { id: "fakulteler", title: "Fakülteler", icon: "building", Component: FacultiesPage },
     { id: "bolumler", title: "Bölümler", icon: "layers", Component: DepartmentsPage },
+    { id: "bologna", title: "Bologna'dan aktarma", icon: "download", Component: BolognaPage },
   ] },
   { title: "Sistem ayarları", items: [
     { id: "politika", title: "Şifre politikası", icon: "scale", Component: PasswordPolicyPage },
@@ -61,12 +59,10 @@ const GROUPS: { title: string; items: Section[] }[] = [
   ] },
   { title: "Yedekleme", items: [
     { id: "yedek", title: "Sistem yedeği", icon: "database", Component: SystemBackupPage },
-    { id: "fakulte-yedek", title: "Fakülte yedeği", icon: "archive", Component: FacultyBackupPage },
   ] },
   { title: "İzleme", items: [
     { id: "hatalar", title: "Hata kayıtları", icon: "alert", Component: ErrorsPage, badge: (o) => o.pending.errors24h },
     { id: "guvenlik", title: "Güvenlik olayları", icon: "eye", Component: SecurityPage },
-    { id: "isler", title: "Arka plan işleri", icon: "clock", Component: JobsPage, badge: (o) => o.pending.failedJobs },
     { id: "islem", title: "İşlem kayıtları", icon: "list", Component: AuditPage },
   ] },
 ];

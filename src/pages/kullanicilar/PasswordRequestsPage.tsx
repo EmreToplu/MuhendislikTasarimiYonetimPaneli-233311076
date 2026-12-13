@@ -35,7 +35,7 @@ export default function PasswordRequestsPage() {
   return (
     <div>
       <PageHeader title="Şifre talepleri"
-        subtitle="Dekanlık ve bölüm başkanı hesaplarının şifre sıfırlama talepleri burada onaylanır. Öğretim elemanı ve yardımcı taleplerini kendi bölüm başkanı onaylar." />
+        subtitle="Bütün hesapların şifre sıfırlama talepleri: dekan, bölüm başkanı, öğretim elemanı ve asistan. Öğretim elemanı ve asistan taleplerini bölüm başkanı da kendi sayfasından onaylayabilir; hangisi önce onaylarsa talep kapanır." />
       <div className="mb-4 flex gap-1 border-b border-stone-200">
         {TABS.map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)}

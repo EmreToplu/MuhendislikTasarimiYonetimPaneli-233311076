@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api, download, qs } from "../../api/client";
 import type { AuditOption, AuditRow, Page } from "../../api/types";
-import { Empty, Pager, TableCard } from "../../components/common";
+import { Details, Empty, Pager, TableCard } from "../../components/common";
 import { errorText, useToast } from "../../components/feedback";
 import { ErrorText, PageHeader, Spinner } from "../../components/ui";
 import { dateTime } from "../../lib";
@@ -35,7 +35,7 @@ export default function AuditPage() {
   return (
     <div>
       <PageHeader title="İşlem kayıtları"
-        subtitle="Ana sistemdeki ve bu paneldeki bütün kullanıcı işlemleri. Kayıtlar değiştirilemez ve silinemez. Yöneticilerin işlemleri 'Sistem yöneticisi:' adıyla görünür."
+        subtitle="Ana sistemdeki ve bu paneldeki bütün kullanıcı işlemleri. Satıra tıklayınca IP adresi, tarayıcı, istek, bölüm, ders ve değişen alanlar görünür. Kayıtlar değiştirilemez ve silinemez; yöneticilerin işlemleri 'Sistem yöneticisi:' adıyla görünür."
         actions={<button className="btn-outline" onClick={exportCsv}>CSV indir</button>} />
       <div className="card mb-4 flex flex-wrap items-end gap-3 p-4">
         <div><label className="label">Başlangıç</label><input className="input" type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} /></div>
@@ -57,22 +57,33 @@ export default function AuditPage() {
         <TableCard head={<tr><th className="px-4 py-2.5">Zaman</th><th className="px-4 py-2.5">Kullanıcı</th><th className="px-4 py-2.5">İşlem</th><th className="px-4 py-2.5">Kayıt</th><th className="px-4 py-2.5">Gerekçe</th></tr>}
           footer={<Pager page={page} pageSize={25} total={list.data!.total} onPage={setPage} />}>
           {list.data!.items.map((r) => {
-            const hasDetail = !!r.details?.length;
+            const hasDetail = true;
             return (
               <Fragment key={r.id}>
                 <tr className={hasDetail ? "cursor-pointer hover:bg-orange-50/40" : ""} onClick={() => hasDetail && setOpenId(openId === r.id ? null : r.id)}>
                   <td className="whitespace-nowrap px-4 py-2.5 text-stone-600">{dateTime(r.at)}</td>
-                  <td className="px-4 py-2.5">{r.userName}</td>
+                  <td className="px-4 py-2.5"><div>{r.userName}</div><div className="text-xs text-stone-400">{[r.userRole, r.ip].filter(Boolean).join(" · ")}</div></td>
                   <td className="px-4 py-2.5">{label(r.action)}{hasDetail && <span className="ml-1 text-xs text-stone-400">{openId === r.id ? "▲" : "▼"}</span>}</td>
                   <td className="px-4 py-2.5 text-stone-600">{[r.entityName, r.courseName].filter(Boolean).join(" · ") || "-"}</td>
                   <td className="px-4 py-2.5 text-stone-600">{r.reason ?? ""}</td>
                 </tr>
                 {openId === r.id && hasDetail && (
                   <tr><td colSpan={5} className="bg-stone-50 px-4 py-3">
-                    <table className="text-xs">
-                      <thead><tr className="text-left text-stone-500"><th className="pr-6">Alan</th><th className="pr-6">Önceki</th><th>Yeni</th></tr></thead>
-                      <tbody>{r.details!.map((d, i) => <tr key={i}><td className="pr-6 font-medium">{d.label}</td><td className="pr-6 text-stone-500">{d.old ?? "-"}</td><td>{d.new ?? "-"}</td></tr>)}</tbody>
-                    </table>
+                    <Details rows={[
+                      ["Kullanıcı", [r.userName, r.userRole].filter(Boolean).join(" · ")],
+                      ["IP adresi", r.ip ?? "-"],
+                      ["Tarayıcı", r.userAgent ?? "-"],
+                      ["İstek", r.requestPath ?? "-"],
+                      ["Bölüm", r.departmentName ?? "-"],
+                      ["Ders", r.courseName ?? "-"],
+                      ["Kayıt", r.entityName ?? "-"],
+                    ]} />
+                    {!!r.details?.length && (
+                      <table className="mt-3 text-xs">
+                        <thead><tr className="text-left text-stone-500"><th className="pr-6">Alan</th><th className="pr-6">Önceki</th><th>Yeni</th></tr></thead>
+                        <tbody>{r.details!.map((d, i) => <tr key={i}><td className="pr-6 font-medium">{d.label}</td><td className="pr-6 text-stone-500">{d.old ?? "-"}</td><td>{d.new ?? "-"}</td></tr>)}</tbody>
+                      </table>
+                    )}
                   </td></tr>
                 )}
               </Fragment>

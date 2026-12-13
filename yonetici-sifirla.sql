@@ -7,7 +7,8 @@
 --   * İlk girişte yeni şifre belirlenmesi zorunludur. Açık panel oturumları kapanır.
 --   * "yonetici" hesabı silinmişse yeniden oluşturulur.
 --   * Çalıştırma (ana sistemin klasöründe; şifre çıktıdaki NOTICE satırında görünür):
---       docker compose exec -T db psql -U postgres -d sinav_degerlendirme < ..\MuhendislikTasarimiYonetimPaneli\yonetici-sifirla.sql
+--       PowerShell: Get-Content ..\proje_yonetim\yonetici-sifirla.sql -Raw | docker compose exec -T db psql -U postgres -d sinav_degerlendirme
+--       cmd:        docker compose exec -T db psql -U postgres -d sinav_degerlendirme < ..\proje_yonetim\yonetici-sifirla.sql
 -- Ana sistemin kullanıcıları ve verileri etkilenmez.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;

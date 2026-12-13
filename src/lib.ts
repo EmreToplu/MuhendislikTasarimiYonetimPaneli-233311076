@@ -2,10 +2,10 @@
 import type { SecurityEventType, UserRole } from "./api/types";
 
 export const ROLE_LABEL: Record<UserRole, string> = {
-  Dean: "Dekanlık",
+  Dean: "Dekan",
   DepartmentHead: "Bölüm başkanı",
   Instructor: "Öğretim elemanı",
-  Assistant: "Yardımcı",
+  Assistant: "Asistan",
 };
 
 export const EVENT_LABEL: Record<SecurityEventType, string> = {

@@ -132,9 +132,11 @@ export function UserTable({ fixedStatus }: { fixedStatus?: string }) {
                   <button className="btn-outline btn-sm" disabled={act.isPending} onClick={() => resetPw(u)}>Geçici şifre</button>
                   {u.locked
                     ? <button className="btn-gold btn-sm" disabled={act.isPending} onClick={() => act.mutate({ u, path: "unlock" })}>Kilidi aç</button>
-                    : <button className="btn-outline btn-sm" disabled={act.isPending} onClick={() => lock(u)}>Kilitle</button>}
+                    : <button className="btn-outline btn-sm" disabled={act.isPending} onClick={() => lock(u)}
+                        title="Geçici güvenlik önlemi: kilit açılana kadar giriş yapamaz, şifresi değişmez">Kilitle</button>}
                   {u.isActive
-                    ? <button className="btn-danger btn-sm" disabled={act.isPending} onClick={() => setActive(u, false)}>Pasife al</button>
+                    ? <button className="btn-danger btn-sm" disabled={act.isPending} onClick={() => setActive(u, false)}
+                        title="Hesabı kullanımdan kaldırır (ör. kurumdan ayrılan); kayıtları korunur, Etkinleştir ile geri gelir">Pasife al</button>
                     : <button className="btn-gold btn-sm" disabled={act.isPending} onClick={() => setActive(u, true)}>Etkinleştir</button>}
                 </div>
               </td>
@@ -242,7 +244,7 @@ function UserDialog({ user, faculties, departments, onClose, onSaved }: {
 export default function AccountsPage() {
   return (
     <div>
-      <PageHeader title="Hesaplar" subtitle="Dekanlık, öğretim elemanı ve yardımcı hesaplarını oluşturun, düzenleyin, kilitleyin ya da pasife alın. Hesap oluşturulunca geçici şifre bir kez gösterilir." />
+      <PageHeader title="Hesaplar" subtitle="Dekan, öğretim elemanı ve asistan hesaplarını oluşturun, düzenleyin, kilitleyin ya da pasife alın. Kilitleme geçici bir güvenlik önlemidir (kilit açılınca aynı şifreyle girilir); pasife almak hesabı kullanımdan kaldırır (kayıtlar korunur). Hesap oluşturulunca geçici şifre bir kez gösterilir." />
       <UserTable />
     </div>
   );

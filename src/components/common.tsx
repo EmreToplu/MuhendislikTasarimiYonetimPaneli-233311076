@@ -1,5 +1,5 @@
 // Panel sayfalarında ortak küçük parçalar: sayfalama, aç/kapa anahtarı, boş durum, tablo kabuğu.
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 export function Pager({ page, pageSize, total, onPage }: { page: number; pageSize: number; total: number; onPage: (p: number) => void }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
@@ -46,4 +46,18 @@ export function TableCard({ head, children, footer }: { head: ReactNode; childre
 export function StatusDot({ ok, children }: { ok: boolean | null; children: ReactNode }) {
   const c = ok === null ? "bg-stone-300" : ok ? "bg-emerald-500" : "bg-red-500";
   return <span className="inline-flex items-center gap-2"><span className={`h-2 w-2 rounded-full ${c}`} />{children}</span>;
+}
+
+/** Etiket–değer ayrıntı listesi (kayıt satırı açılınca). */
+export function Details({ rows }: { rows: [string, string][] }) {
+  return (
+    <dl className="grid grid-cols-[9rem_1fr] gap-x-4 gap-y-1.5 text-xs">
+      {rows.map(([k, v]) => (
+        <Fragment key={k}>
+          <dt className="text-stone-500">{k}</dt>
+          <dd className="break-all text-stone-800">{v}</dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
 }

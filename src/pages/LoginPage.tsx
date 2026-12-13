@@ -17,7 +17,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthShell title="Yönetici girişi" subtitle="Sistem yöneticisi kullanıcı adınız ve şifrenizle devam edin. Ana sistemin hesapları bu panelde geçmez.">
+    <AuthShell title="Yönetici girişi" subtitle="Yönetim paneline erişmek için sistem yöneticisi bilgilerinizi girin. Ana sistemin hesapları bu panelde geçmez.">
       <form onSubmit={submit} className="space-y-5">
         <AuthField id="kullanici" label="Kullanıcı adı" icon="user" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoFocus required />
         <AuthField id="sifre" label="Şifre" icon="lock" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />

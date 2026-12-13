@@ -34,6 +34,19 @@ Kullanıcının kararları:
 - Kullanıcının bilgisayarında `npm install` çalıştırılmaz.
 - Panelde bir değişiklik ana sistemi etkiliyorsa (yetki, şifre kuralları, sekmeler, metinler) ana depoda da düzeltilir.
 
+## 13.12.2026 güncellemesi
+
+- Bologna'dan aktarma (Kurum yapısı altında): kullanıcı Sayfa A (tablo), pencere A'nın ilk iki adımı (birim seç, çek) ve inceleme için sağdan açılan panel B'yi seçti. Birimler sayfası varsayılan https://bologna.selcuk.edu.tr/tr/Birimler (değiştirilebilir, SystemSettings.BolognaUnitsUrl). Enstitüler listelenmez (kullanıcı kararı). Birim → fakülte, program → bölüm (aynı birimde aynı adlı programlar türüyle ayrılır), ders kataloğu + öğrenme çıktıları. Paralel çekim: 6 program × 6 ayrıntı isteği. Bologna'da olmayan dersler için Sakla/Sil kararı zorunlu, olmayan bölümler Sakla/Pasife al, bölüm "Çıkar" ile aktarımdan çıkarılır. Arka uç: `BolognaUnitsParser`, `BolognaImportJobs`, `SysAdminBolognaController` (ana depo). Gerçek Birimler sayfasıyla denendi: 51 birim, 258 program (enstitüler hariç).
+- Şifre talepleri: panel bütün hesapların taleplerini görür (bölüm başkanı kendi sayfasında yalnızca bölümündeki öğretim elemanı ve asistanları görür; ana sistemde zaten böyleydi).
+- Adlar: Yardımcı → Asistan, Dekanlık rolü → Dekan (ana sistem ve panel). "Dekanlık Yönetimi" sayfa adı olarak kaldı.
+- İşlem kayıtları: öğretim elemanı kendi kayıtlarını ve sorumlu olduğu derslerdeki asistanlarının kayıtlarını görür (dersten bağımsız asistan kayıtları da eklendi); asistanlar işlem kayıtlarını göremez (403, menü gizli).
+- Fakülte düzenle penceresinde dekan değiştirme (`PUT faculties/{id}/dean`): önceki dekan bölümdeyse öğretim elemanı olur, bölümü yoksa pasife alınır.
+- Optik formlar: "Tümü" seçeneği (`PUT optical-layouts/all`): düzen bütün fakültelere yazılır ve aktif yapılır; fakülte bazında ayar sürüyor.
+- Kaldırılanlar: Fakülte yedeği ve Arka plan işleri sayfaları (uçları da).
+- Kayıt ayrıntıları: işlem kayıtlarına rol, tarayıcı, istek adresi; YZ kayıtlarına IP, tarayıcı, istek, süre, hata iletisi; hata kayıtlarına IP, tarayıcı, sorgu, kullanıcı, rol, iz numarası eklendi. Sunucu taraflı (5xx) bilinen hatalar da hata kayıtlarına yazılıyor.
+- Giriş ekranları kullanıcının gönderdiği örneğe göre: ortada iki bölmeli kart, solda logo ve üniversite adı, sağda form; ana sistemde e-posta alanında "@selcuk.edu.tr" eki (tam adres yazılırsa olduğu gibi kullanılır).
+- Doğrulama: 445 birim testi, kabul 9/9, yetki 290/290, yönetim testi 39/39 (sahte Bologna ile 44/44), iki uygulamada `tsc`, ekranlar Playwright ile.
+
 ## Sıradakiler
 
-- Bologna'dan kullanıcı aktarma sayfası (kullanıcı ileride tarif edecek).
+- Yok (kullanıcıdan yeni istek bekleniyor).

@@ -2,33 +2,37 @@ import { PageHeader } from "../../components/ui";
 
 // Ana sistemdeki yetki kurallarının özeti (backend: Logic/AccessRules.cs ve denetçilerdeki yetki denetimleri).
 // Tablo bilgi amaçlıdır; yetkiler kodda tanımlıdır, buradan değiştirilmez.
-const COLS = ["Dekanlık", "Bölüm başkanı", "Öğretim elemanı", "Yardımcı", "Sistem yöneticisi"];
+const COLS = ["Dekan", "Bölüm başkanı", "Öğretim elemanı", "Asistan", "Sistem yöneticisi"];
 type Cell = true | false | string;
 const ROWS: { area: string; what: string; cells: Cell[] }[] = [
   { area: "Ders", what: "Sınav açma, cevap anahtarı, optik okuma, not girişi, rapor taslağı",
     cells: ["Sorumlu olduğu derslerde", "Sorumlu olduğu derslerde", "Sorumlu olduğu derslerde", "Atandığı derslerde", false] },
-  { area: "Ders", what: "Raporu bölüme gönderme, ders bilgisini düzenleme, derse yardımcı atama",
+  { area: "Ders", what: "Raporu bölüme gönderme, ders bilgisini düzenleme, derse asistan atama",
     cells: ["Sorumlu olduğu derslerde", "Sorumlu olduğu derslerde", "Sorumlu olduğu derslerde", false, false] },
   { area: "Bölüm", what: "Ders açma, derse öğretim elemanı atama, Bologna aktarımı",
     cells: [false, "Kendi bölümünde", false, false, "Başarısız Bologna işini yeniden başlatma"] },
   { area: "Bölüm", what: "Gönderilen rapor için düzeltme isteme",
     cells: ["Fakültesinde (kendi raporu hariç)", "Bölümünde (kendi raporu hariç)", false, false, false] },
-  { area: "Hesap", what: "Öğretim elemanı ve yardımcı hesapları, şifre talepleri",
+  { area: "Hesap", what: "Öğretim elemanı ve asistan hesapları",
     cells: [false, "Kendi bölümünde", false, false, "Bütün hesaplar"] },
-  { area: "Hesap", what: "Dekanlık ve bölüm başkanı şifre talepleri, hesap kilidi açma",
+  { area: "Hesap", what: "Şifre sıfırlama taleplerini onaylama",
+    cells: [false, "Bölümündeki öğretim elemanı ve asistanlar", false, false, "Bütün hesaplar"] },
+  { area: "Hesap", what: "Hesap kilitleme ve kilit açma",
     cells: [false, false, false, false, true] },
   { area: "Fakülte", what: "Bölüm açma, bölüm başkanı atama, dönem açma/kapama, not yönetmeliği, çıktı başarı eşiği",
     cells: ["Kendi fakültesinde", false, false, false, false] },
   { area: "Fakülte", what: "Optik form düzenleri",
     cells: ["Kendi fakültesinde", false, false, false, "Bütün fakültelerde"] },
+  { area: "Fakülte", what: "Fakülte dekanını değiştirme, Bologna'dan fakülte, bölüm ve ders aktarma",
+    cells: [false, false, false, false, true] },
   { area: "Sistem", what: "Fakülte açma/pasife alma, şifre politikası, bakım modu ve duyuru",
     cells: [false, false, false, false, true] },
   { area: "Sistem", what: "Yapay zekâ anahtarları, model sırası, birim bazında açma/kapama",
     cells: [false, false, false, false, true] },
-  { area: "Sistem", what: "Sistem ve fakülte yedekleri, hata kayıtları, güvenlik olayları, arka plan işleri",
+  { area: "Sistem", what: "Sistem yedeği, hata kayıtları, güvenlik olayları",
     cells: [false, false, false, false, true] },
   { area: "Kayıt", what: "İşlem kayıtlarını görme (salt okunur)",
-    cells: ["Fakültesindeki kayıtlar", "Bölümündeki kayıtlar", "Kendi kayıtları", "Kendi kayıtları", "Bütün kayıtlar"] },
+    cells: ["Fakültesindeki kayıtlar", "Bölümündeki kayıtlar", "Kendi kayıtları ve sorumlu olduğu derslerdeki asistanlarının kayıtları", false, "Bütün kayıtlar"] },
 ];
 
 function CellView({ c }: { c: Cell }) {

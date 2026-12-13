@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import type { AiUsage, AiUsageRow } from "../../api/types";
-import { Empty, TableCard } from "../../components/common";
+import { Details, Empty, TableCard } from "../../components/common";
 import { ErrorText, PageHeader, Spinner, StatTile } from "../../components/ui";
 import { dateTime, num } from "../../lib";
 
@@ -27,10 +27,11 @@ function UsageTable({ title, rows, label }: { title: string; rows: AiUsageRow[];
 
 export default function AiUsagePage() {
   const [errorsOnly, setErrorsOnly] = useState(false);
+  const [open, setOpen] = useState<number | null>(null);
   const q = useQuery({ queryKey: ["ai-usage", errorsOnly], queryFn: () => api.get<AiUsage>(`/ai/usage?errorsOnly=${errorsOnly}`) });
   return (
     <div>
-      <PageHeader title="Kullanım ve hatalar" subtitle="Son 30 günde yapay zekâya yapılan istekler: birim ve model bazında sayılar, son istekler ve hata kodları. İstek içerikleri saklanmaz." />
+      <PageHeader title="Kullanım ve hatalar" subtitle="Son 30 günde yapay zekâya yapılan istekler: birim ve model bazında sayılar, son istekler. Bir satıra tıklayınca kimin, hangi IP adresinden, hangi modelle ve ne kadar sürede istek yaptığı ve hata iletisi görünür. İstek içerikleri saklanmaz." />
       {q.isLoading ? <Spinner /> : q.error ? <ErrorText error={q.error} /> : (
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -51,17 +52,35 @@ export default function AiUsagePage() {
                 Yalnızca hatalar
               </label>
             </div>
-            <TableCard head={<tr><th className="px-4 py-2.5">Zaman</th><th className="px-4 py-2.5">Kullanıcı</th><th className="px-4 py-2.5">Özellik</th><th className="px-4 py-2.5">Model</th><th className="px-4 py-2.5">Sonuç</th></tr>}>
+            <TableCard head={<tr><th className="px-4 py-2.5">Zaman</th><th className="px-4 py-2.5">Kullanıcı</th><th className="px-4 py-2.5">Özellik</th><th className="px-4 py-2.5">Model</th><th className="px-4 py-2.5 text-right">Süre</th><th className="px-4 py-2.5">Sonuç</th></tr>}>
               {q.data!.recent.map((r) => (
-                <tr key={r.id}>
-                  <td className="whitespace-nowrap px-4 py-2.5 text-stone-600">{dateTime(r.at)}</td>
-                  <td className="px-4 py-2.5"><div>{r.userName ?? "-"}</div><div className="text-xs text-stone-500">{r.unit}</div></td>
-                  <td className="px-4 py-2.5">{r.feature}</td>
-                  <td className="px-4 py-2.5 text-stone-600">{r.model}</td>
-                  <td className={`px-4 py-2.5 ${r.success ? "text-emerald-700" : "text-red-700"}`}>{r.success ? "Başarılı" : r.errorCode ?? "Hata"}</td>
-                </tr>
+                <Fragment key={r.id}>
+                  <tr className="cursor-pointer hover:bg-orange-50/40" onClick={() => setOpen(open === r.id ? null : r.id)}>
+                    <td className="whitespace-nowrap px-4 py-2.5 text-stone-600">{dateTime(r.at)}</td>
+                    <td className="px-4 py-2.5"><div>{r.userName ?? "-"}</div><div className="text-xs text-stone-500">{r.unit}</div></td>
+                    <td className="px-4 py-2.5">{r.feature}</td>
+                    <td className="px-4 py-2.5 text-stone-600">{r.model}</td>
+                    <td className="whitespace-nowrap px-4 py-2.5 text-right tabular-nums text-stone-600">{r.durationMs ? `${(r.durationMs / 1000).toFixed(1)} sn` : "-"}</td>
+                    <td className={`px-4 py-2.5 ${r.success ? "text-emerald-700" : "text-red-700"}`}>{r.success ? "Başarılı" : r.errorCode ?? "Hata"} <span className="text-xs text-stone-400">{open === r.id ? "▲" : "▼"}</span></td>
+                  </tr>
+                  {open === r.id && (
+                    <tr><td colSpan={6} className="bg-stone-50 px-4 py-3">
+                      <Details rows={[
+                        ["Kullanıcı", [r.userName, r.userRole, r.email].filter(Boolean).join(" · ") || "-"],
+                        ["Birim", r.unit ?? "-"],
+                        ["IP adresi", r.ip ?? "-"],
+                        ["Tarayıcı", r.userAgent ?? "-"],
+                        ["İstek", r.requestPath ?? "-"],
+                        ["Model", `${r.model}${r.modelVersion ? ` (${r.modelVersion})` : ""}`],
+                        ["Gönderilen / alınan", `${num(r.promptChars)} / ${num(r.responseChars)} karakter`],
+                        ["Süre", r.durationMs ? `${num(r.durationMs)} ms` : "-"],
+                        ["Hata", r.success ? "-" : [r.errorCode, r.errorMessage].filter(Boolean).join(": ")],
+                      ]} />
+                    </td></tr>
+                  )}
+                </Fragment>
               ))}
-              {q.data!.recent.length === 0 && <tr><td colSpan={5}><Empty>Kayıt yok.</Empty></td></tr>}
+              {q.data!.recent.length === 0 && <tr><td colSpan={6}><Empty>Kayıt yok.</Empty></td></tr>}
             </TableCard>
           </div>
         </div>
