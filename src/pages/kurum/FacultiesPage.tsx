@@ -30,7 +30,7 @@ export default function FacultiesPage() {
         <TableCard head={<tr><th className="px-4 py-2.5">Fakülte</th><th className="px-4 py-2.5">Dekan</th><th className="px-4 py-2.5 text-right">Bölüm</th><th className="px-4 py-2.5 text-right">Kullanıcı</th><th className="px-4 py-2.5 text-right">Ders</th><th className="px-4 py-2.5">Durum</th><th className="px-4 py-2.5 text-right">İşlemler</th></tr>}>
           {list.data!.map((f) => (
             <tr key={f.id}>
-              <td className="px-4 py-3"><div className="font-medium">{f.name}</div><div className="text-xs text-stone-500">{f.code || "Kod yok"}</div></td>
+              <td className="px-4 py-3 font-medium">{f.name}</td>
               <td className="px-4 py-3 text-stone-600">{f.deanNames || <span className="text-stone-400">Dekan atanmamış</span>}</td>
               <td className="px-4 py-3 text-right tabular-nums">{num(f.departmentCount)}</td>
               <td className="px-4 py-3 text-right tabular-nums">{num(f.userCount)}</td>
@@ -57,7 +57,6 @@ export default function FacultiesPage() {
 function FacultyDialog({ faculty, onClose, onSaved }: { faculty: Faculty | null; onClose: () => void; onSaved: () => void }) {
   const confirm = useConfirm();
   const [name, setName] = useState(faculty?.name ?? "");
-  const [code, setCode] = useState(faculty?.code ?? "");
   const [dean, setDean] = useState<number | "">(faculty?.deanUserId ?? "");
   const candidates = useQuery({
     queryKey: ["dean-candidates", faculty?.id],
@@ -68,9 +67,9 @@ function FacultyDialog({ faculty, onClose, onSaved }: { faculty: Faculty | null;
   const save = useMutation({
     mutationFn: async () => {
       if (faculty) {
-        await api.put(`/faculties/${faculty.id}`, { name, code });
+        await api.put(`/faculties/${faculty.id}`, { name });
         if (deanChanged) await api.put(`/faculties/${faculty.id}/dean`, { userId: dean === "" ? null : dean });
-      } else await api.post("/faculties", { name, code });
+      } else await api.post("/faculties", { name });
     },
     onSuccess: onSaved,
   });
@@ -91,7 +90,6 @@ function FacultyDialog({ faculty, onClose, onSaved }: { faculty: Faculty | null;
       footer={<><button className="btn-outline" onClick={onClose}>Vazgeç</button><button className="btn-primary" disabled={!name.trim() || save.isPending} onClick={submit}>Kaydet</button></>}>
       <div className="space-y-4">
         <div><label className="label">Fakülte adı</label><input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Teknoloji Fakültesi" /></div>
-        <div><label className="label">Kısa kod</label><input className="input w-40 uppercase" value={code} onChange={(e) => setCode(e.target.value)} placeholder="TEKNO" /></div>
         {faculty && (
           <div>
             <label className="label">Dekan</label>

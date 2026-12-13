@@ -67,3 +67,9 @@ Kullanıcının kararları:
 
 ## 13.12.2026 (öğle): program çıktıları (PÇ) da aktarılıyor
 Panelin kodu değişmedi. Ana sistemin `BolognaImportJobs` 1. aşaması artık her programın "Program Çıktıları" sayfasını (`/tr/ProgramCikti/{slug}`) da okur ve onayla birlikte bölüme yazar (`DepartmentProgramOutcomes`); ders ayrıntısındaki DÖÇ-PÇ ilişki tablosu da 2. aşamada katalog çıktılarına (`ProgramOutcomes`) yazılır. Sayfa okunamazsa bölümün eldeki PÇ listesi korunur. Bu veriler ana sistemdeki bölüm başkanı "MÜDEK kanıt dosyası" ve dekanlık "PÇ özeti" sekmelerinde kullanılır (ana sistem DEVAM 73. madde). Yönetim testi 45/45 (sahte Bologna'da PÇ sayfası olmadığında aktarım sorunsuz sürüyor).
+
+## 14.12.2026: YZ birim ayarı, son istekler, kısa kod
+
+- Yapay zekâ > Birim bazında: fakülteler satır olarak listelenir; satıra tıklanınca o fakültenin bölümleri açılır ("Hepsini aç/kapat"). Anahtar tıklaması satırı açıp kapatmaz.
+- Yapay zekâ > Kullanım ve hatalar: son istekler sayfa başına 25 (`GET ai/usage?page=&pageSize=`, yanıtta `recentTotal`), "Yalnızca hatalar" değişince 1. sayfaya döner.
+- Fakülteler: kısa kod sütunu ve penceredeki alan kaldırıldı (hiçbir işte kullanılmıyordu). Ayrıntı ana deponun GECMIS.md 82. maddesinde.

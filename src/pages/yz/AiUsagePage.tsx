@@ -1,8 +1,8 @@
 import { Fragment, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import type { AiUsage, AiUsageRow } from "../../api/types";
-import { Details, Empty, TableCard } from "../../components/common";
+import { Details, Empty, Pager, TableCard } from "../../components/common";
 import { ErrorText, PageHeader, Spinner, StatTile } from "../../components/ui";
 import { dateTime, num } from "../../lib";
 
@@ -25,10 +25,17 @@ function UsageTable({ title, rows, label }: { title: string; rows: AiUsageRow[];
   );
 }
 
+const PAGE_SIZE = 25;
+
 export default function AiUsagePage() {
   const [errorsOnly, setErrorsOnly] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
-  const q = useQuery({ queryKey: ["ai-usage", errorsOnly], queryFn: () => api.get<AiUsage>(`/ai/usage?errorsOnly=${errorsOnly}`) });
+  const [page, setPage] = useState(1);
+  const q = useQuery({
+    queryKey: ["ai-usage", errorsOnly, page],
+    queryFn: () => api.get<AiUsage>(`/ai/usage?errorsOnly=${errorsOnly}&page=${page}&pageSize=${PAGE_SIZE}`),
+    placeholderData: keepPreviousData,
+  });
   return (
     <div>
       <PageHeader title="Kullanım ve hatalar" subtitle="Son 30 günde yapay zekâya yapılan istekler: birim ve model bazında sayılar, son istekler. Bir satıra tıklayınca kimin, hangi IP adresinden, hangi modelle ve ne kadar sürede istek yaptığı ve hata iletisi görünür. İstek içerikleri saklanmaz." />
@@ -48,11 +55,12 @@ export default function AiUsagePage() {
             <div className="mb-2 flex items-center justify-between gap-3">
               <h2 className="text-base font-semibold">Son istekler</h2>
               <label className="flex items-center gap-2 text-sm text-stone-600">
-                <input type="checkbox" className="accent-orange-500" checked={errorsOnly} onChange={(e) => setErrorsOnly(e.target.checked)} />
+                <input type="checkbox" className="accent-orange-500" checked={errorsOnly} onChange={(e) => { setErrorsOnly(e.target.checked); setPage(1); setOpen(null); }} />
                 Yalnızca hatalar
               </label>
             </div>
-            <TableCard head={<tr><th className="px-4 py-2.5">Zaman</th><th className="px-4 py-2.5">Kullanıcı</th><th className="px-4 py-2.5">Özellik</th><th className="px-4 py-2.5">Model</th><th className="px-4 py-2.5 text-right">Süre</th><th className="px-4 py-2.5">Sonuç</th></tr>}>
+            <TableCard head={<tr><th className="px-4 py-2.5">Zaman</th><th className="px-4 py-2.5">Kullanıcı</th><th className="px-4 py-2.5">Özellik</th><th className="px-4 py-2.5">Model</th><th className="px-4 py-2.5 text-right">Süre</th><th className="px-4 py-2.5">Sonuç</th></tr>}
+              footer={<Pager page={page} pageSize={PAGE_SIZE} total={q.data!.recentTotal ?? q.data!.recent.length} onPage={(p) => { setPage(p); setOpen(null); }} />}>
               {q.data!.recent.map((r) => (
                 <Fragment key={r.id}>
                   <tr className={`cursor-pointer transition ${open === r.id ? "row-open" : "hover:bg-orange-50/40"}`} onClick={() => setOpen(open === r.id ? null : r.id)}>

@@ -54,7 +54,8 @@ export interface AiUsageRow { unit: string; requests: number; errors: number; pr
 export interface AiLog { id: number; at: string; userName: string | null; unit: string | null; feature: string; model: string; promptChars: number; responseChars: number; success: boolean; errorCode: string | null;
   modelVersion: string | null; userRole: string | null; email: string | null; ip: string | null; userAgent: string | null; requestPath: string | null; durationMs: number; errorMessage: string | null;
   /** İstekte kullanılan anahtar ("Birincil anahtar (Ana …abcd)") */ apiKey: string | null }
-export interface AiUsage { byUnit: AiUsageRow[]; byModel: AiUsageRow[]; recent: AiLog[]; total30d: number; errors30d: number }
+export interface AiUsage { byUnit: AiUsageRow[]; byModel: AiUsageRow[]; recent: AiLog[]; total30d: number; errors30d: number;
+  /** Son isteklerin süzgeçten sonraki toplamı (sayfalama için) */ recentTotal: number; page: number; pageSize: number }
 
 export type BackupKind = "Otomatik" | "Elle" | "GeriYuklemeOncesi" | "Yuklenen";
 export interface BackupFile { name: string; sizeBytes: number; createdAt: string; kind: BackupKind }
