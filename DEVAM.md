@@ -1,6 +1,6 @@
 # DEVAM: Sistem Yönetim Paneli
 
-Bu dosya yeni bir sohbetin panel üzerinde kaldığı yerden devam edebilmesi içindir. Ana sistemin kayıtları ana deponun `DEVAM.md` dosyasındadır (70. madde panelle ilgilidir).
+Bu dosya yeni bir sohbetin panel üzerinde kaldığı yerden devam edebilmesi içindir. Ana sistemin güncel durumu ve çalışma düzeni ana deponun kısa `DEVAM.md` dosyasındadır; ayrıntılı geçmiş ana deponun `GECMIS.md` dosyasında (70-72. maddeler panelle ilgilidir). Test ve kopyalama araçları ana depoda `tests/araclar/` (panel için: `kopya_hazirla.sh $PANEL proje_yonetim`).
 
 ## Durum (12.12.2026)
 
