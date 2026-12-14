@@ -4,6 +4,10 @@ Selçuk Üniversitesi Sınav Değerlendirme Sistemi'nin teknik yönetim paneli. 
 
 Panel hesapları, kurum yapısını, sistem ayarlarını, yapay zekâ anahtarlarını, yedekleri ve izleme kayıtlarını yönetir. Sınav, not, rapor ve ders ataması üzerinde yetkisi yoktur; akademik değerlendirme ana sistemde kalır.
 
+## Kullanılan teknolojiler
+
+React 18, TypeScript, Vite 5, Tailwind CSS 3, TanStack Query 5; Docker ve Nginx ile sunulur. Arka uç, veritabanı ve kimlik doğrulama ana sistemdedir (ASP.NET Core 8, PostgreSQL 16, ayrı JWT şeması, BCrypt).
+
 ## Nasıl çalışır
 
 - Panel yalnızca arayüzdür (React 18, TypeScript, Vite, Tailwind). Kendi veritabanı ve sunucusu yoktur.
@@ -23,15 +27,15 @@ Port yalnızca bu bilgisayara açıktır (`127.0.0.1:8081`). Ağdaki başka bir 
 
 ## İlk giriş
 
-Ana sistem boş veritabanıyla ilk kez açıldığında `yonetici` hesabını oluşturur ve rastgele geçici şifresini API günlüğüne bir kez yazar:
+Teslim veritabanında (ana sistem README'si, 2.2) yönetici hesabının kullanıcı adı `admin`'dir. İlk şifre depoda yazılı değildir, teslim e-postasında bildirilir. İlk girişte yeni şifre belirlemek zorunludur; ana sistemin şifre politikası yönetici hesaplarına da uygulanır.
+
+Teslim yedeği yüklenmeden boş veritabanıyla ilk kez açılan ana sistem `yonetici` hesabını oluşturur ve rastgele geçici şifresini API günlüğüne bir kez yazar:
 
 ```
 docker compose logs api | Select-String -Context 0,1 "yonetici"        (ana sistemin klasöründe, PowerShell)
 ```
 
-İlk girişte yeni şifre belirlenir. Ana sistemin şifre politikası yönetici hesaplarına da uygulanır.
-
-Şifre unutulursa: başka bir etkin yönetici varsa **Kullanıcılar > Yönetici hesapları** sayfasından yeni geçici şifre verir. Tek yönetici varsa ana sistemin klasöründe (PowerShell):
+Şifre unutulursa: başka bir etkin yönetici varsa Kullanıcılar > Yönetici hesapları sayfasından yeni geçici şifre verir. Tek yönetici varsa ana sistemin klasöründe (PowerShell):
 
 ```
 Get-Content ..\proje_yonetim\yonetici-sifirla.sql -Raw | docker compose exec -T db psql -U postgres -d sinav_degerlendirme
@@ -39,7 +43,19 @@ Get-Content ..\proje_yonetim\yonetici-sifirla.sql -Raw | docker compose exec -T 
 
 Komut isteminde (cmd) `docker compose exec -T db psql -U postgres -d sinav_degerlendirme < ..\proje_yonetim\yonetici-sifirla.sql` de olur.
 
-Betik `yonetici` hesabına rastgele geçici şifre atar ve şifreyi yalnızca çıktıdaki NOTICE satırında gösterir.
+Betik `admin` hesabına (yoksa `yonetici` hesabına, ikisi de yoksa yeni bir `admin` hesabına) rastgele geçici şifre atar ve şifreyi yalnızca çıktıdaki NOTICE satırında gösterir. Şifre dosyada yazılı değildir.
+
+## Yapılandırma
+
+Panelin kendine ait ayarı ya da gizli bilgisi yoktur; `.env` dosyası gerekmez. Değiştirilebilecekler:
+
+| Yer | Ayar |
+|---|---|
+| `docker-compose.yml` | Port (`127.0.0.1:8081:80`) ve ana sistemin ağ adı (`sinav-degerlendirme-ag`) |
+| `nginx.conf` | `/api/sysadmin/` isteklerinin iletildiği adres (ana sistemin `api` konteyneri, port 8080) |
+| `vite.config.ts` | Geliştirmede API adresi: `API_URL` ortam değişkeni (varsayılan http://localhost:5000) |
+
+Gemini anahtarları, şifre politikası, Bologna kaynak adresi, yedekleme sıklığı gibi sistem ayarları panelin kendi sayfalarından değiştirilir ve ana sistemin veritabanında saklanır. Gemini ve Bologna entegrasyonlarının ayrıntısı ana sistem README'sinin 5. bölümündedir.
 
 ## Menü
 
@@ -98,5 +114,7 @@ npm run build
 ├─ yonetici-sifirla.sql
 └─ README.md  DEVAM.md
 ```
+
+Depoda API anahtarı, şifre ya da kişisel veri yoktur; `.env` dosyaları `.gitignore` ile dışlanmıştır.
 
 Arka uç kodu ana sistemin deposundadır: `backend/SinavDegerlendirme.Api/Controllers/SysAdminControllers.cs`, `Services/YonetimSupport.cs`, `Domain/YonetimEntities.cs`, `Dtos/YonetimDtos.cs`, `Logic/PasswordPolicy.cs`, `Services/OpticalLayoutService.cs`; API testi `tests/yonetim/yonetim_testi.py`.

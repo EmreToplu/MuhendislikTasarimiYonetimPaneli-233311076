@@ -73,3 +73,8 @@ Panelin kodu değişmedi. Ana sistemin `BolognaImportJobs` 1. aşaması artık h
 - Yapay zekâ > Birim bazında: fakülteler satır olarak listelenir; satıra tıklanınca o fakültenin bölümleri açılır ("Hepsini aç/kapat"). Anahtar tıklaması satırı açıp kapatmaz.
 - Yapay zekâ > Kullanım ve hatalar: son istekler sayfa başına 25 (`GET ai/usage?page=&pageSize=`, yanıtta `recentTotal`), "Yalnızca hatalar" değişince 1. sayfaya döner.
 - Fakülteler: kısa kod sütunu ve penceredeki alan kaldırıldı (hiçbir işte kullanılmıyordu). Ayrıntı ana deponun GECMIS.md 82. maddesinde.
+
+## 14.12.2026: README ve şifre kurtarma betiği
+
+- README: kullanılan teknolojiler, ilk giriş (teslim veritabanında yönetici `admin`, ilk şifre depoda yok), yapılandırma tablosu (port, ağ, nginx, `API_URL`), depoda gizli bilgi olmadığı notu.
+- `yonetici-sifirla.sql`: önce `admin`, yoksa `yonetici` hesabını sıfırlar; ikisi de yoksa `admin` açar. NOTICE satırında hesap adı da yazar. Teslim veritabanının kopyasında denendi. Ayrıntı ana deponun GECMIS.md 86. maddesinde.
